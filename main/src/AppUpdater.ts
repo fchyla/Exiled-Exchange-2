@@ -1,4 +1,6 @@
+import { app } from "electron";
 import { autoUpdater } from "electron-updater";
+import { isNewer } from "./is-newer-version";
 import type { ServerEvents } from "./server";
 import type { UpdateInfo } from "../../ipc/types";
 
@@ -78,6 +80,34 @@ export class AppUpdater {
       await autoUpdater.checkForUpdates();
     } catch {
       // handled by event
+    }
+    if (
+      this.info.state === "update-not-available" ||
+      this.info.state === "error"
+    ) {
+      await this.checkUpstream();
+    }
+  };
+
+  // Fork builds install only from the fork (publish repo), but also report
+  // when upstream has a newer version so a fork build can be made.
+  private checkUpstream = async () => {
+    try {
+      const res = await fetch(
+        "https://api.github.com/repos/Kvan7/exiled-exchange-2/releases/latest",
+      );
+      if (!res.ok) return;
+      const release = (await res.json()) as { tag_name: string };
+      const upstream = release.tag_name.replace(/^v/, "");
+      if (isNewer(upstream, app.getVersion())) {
+        this.info = {
+          state: "update-available",
+          version: upstream,
+          noDownloadReason: "upstream-only",
+        };
+      }
+    } catch {
+      // offline or rate-limited: keep the fork check result
     }
   };
 }
