@@ -7,6 +7,16 @@ import type {
 import { shallowRef } from "vue";
 import Sockette from "sockette";
 
+type NoDownloadReason = NonNullable<
+  Extract<UpdateInfo, { state: "update-available" }>["noDownloadReason"]
+>;
+// i18n keys explaining why an available update isn't downloaded
+export const NO_DOWNLOAD_REASON_TEXT: Record<NoDownloadReason, string> = {
+  "not-supported": "updates.download_manually",
+  "disabled-by-flag": "updates.download_disabled",
+  "upstream-only": "updates.upstream_only",
+};
+
 class HostTransport {
   private evBus = new EventTarget();
   private socket!: Sockette;

@@ -62,7 +62,7 @@
 <script lang="ts">
 import { defineComponent, computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { Host } from "@/web/background/IPC";
+import { Host, NO_DOWNLOAD_REASON_TEXT } from "@/web/background/IPC";
 import { DateTime } from "luxon";
 
 function checkForUpdates() {
@@ -131,9 +131,7 @@ export default defineComponent({
             ? {
                 str1: t("updates.available", [rawInfo.version]),
                 str2:
-                  rawInfo.noDownloadReason === "not-supported"
-                    ? t("updates.download_manually")
-                    : t("updates.download_disabled"),
+                  t(NO_DOWNLOAD_REASON_TEXT[rawInfo.noDownloadReason]),
                 action: openDownloadPage,
                 actionText: t("updates.downloads_page"),
               }

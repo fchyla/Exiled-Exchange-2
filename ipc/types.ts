@@ -56,7 +56,11 @@ export type UpdateInfo =
   | {
       state: "update-available";
       version: string;
-      noDownloadReason: "not-supported" | "disabled-by-flag" | null;
+      noDownloadReason:
+        | "not-supported"
+        | "disabled-by-flag"
+        | "upstream-only"
+        | null;
     }
   | {
       state: "update-downloaded";

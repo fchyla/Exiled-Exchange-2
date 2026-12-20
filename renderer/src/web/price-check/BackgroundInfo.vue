@@ -21,7 +21,7 @@
 import { computed, inject } from "vue";
 import { useI18n } from "vue-i18n";
 import { useLeagues } from "@/web/background/Leagues";
-import { Host } from "@/web/background/IPC";
+import { Host, NO_DOWNLOAD_REASON_TEXT } from "@/web/background/IPC";
 import { poeWebApi } from "@/web/Config";
 
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
@@ -43,9 +43,7 @@ const updateInfo = computed(() => {
         ? {
             str1: t("updates.available", [rawInfo.version]),
             str2:
-              rawInfo.noDownloadReason === "not-supported"
-                ? t("updates.download_manually")
-                : t("updates.download_disabled"),
+              t(NO_DOWNLOAD_REASON_TEXT[rawInfo.noDownloadReason]),
           }
         : null;
     default:
