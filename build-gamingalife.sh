@@ -6,7 +6,12 @@ cd "$(dirname "$0")"
 
 SUFFIX="gamingalife"
 REPO_URL="https://github.com/fchyla/Exiled-Exchange-2.git"
-VERSION="$(node -p "require('./main/package.json').version")-$SUFFIX"
+# Schema: <upstream X.Y.Z>-gamingalife.<commit count>, e.g. 1.0.104-gamingalife.1937
+# Commit count rises with every merge, so fork-only changes reach installed
+# apps; an upstream bump (1.0.105-...) still sorts above any 1.0.104 build.
+BUILD="$(git rev-list --count HEAD)"
+VERSION="$(node -p "require('./main/package.json').version")-$SUFFIX.$BUILD"
+[ -n "${GITHUB_OUTPUT:-}" ] && echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
 (cd renderer && npm install --no-save && npm run build)
 (cd main && npm install --no-save && npm run build)

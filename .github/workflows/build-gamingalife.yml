@@ -21,21 +21,21 @@ jobs:
     runs-on: ubuntu-22.04 # same as upstream: older glibc = wider distro support
     steps:
     - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0 # full history: build number = commit count
     - uses: actions/setup-node@v6
       with:
         node-version: 24
     - run: ./build-gamingalife.sh
-    - name: Version
       id: v
-      run: echo "version=$(node -p "require('./main/package.json').version")-gamingalife" >> "$GITHUB_OUTPUT"
     - uses: actions/upload-artifact@v7
       with:
         name: Exiled-Exchange-2-${{ steps.v.outputs.version }}-linux
         path: |
           main/dist/*.AppImage
           main/dist/latest-linux.yml
-    # Release is what the in-app updater reads. Same version again (no upstream
-    # bump) replaces the assets; installed apps only update on a version change.
+    # Release is what the in-app updater reads. Same commit rebuilt = same
+    # version, so the assets are replaced.
     - name: Release
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -46,5 +46,5 @@ jobs:
         else
           gh release create "$TAG" main/dist/*.AppImage main/dist/latest-linux.yml \
             --target "$GITHUB_SHA" --title "$TAG" \
-            --notes "Fork build of upstream ${TAG%-gamingalife} from ${GITHUB_SHA::7}."
+            --notes "Fork build of upstream ${TAG%%-*} from ${GITHUB_SHA::7}."
         fi
