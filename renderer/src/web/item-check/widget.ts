@@ -11,4 +11,5 @@ export interface ItemCheckWidget extends Widget {
   samePricedKey: string | null;
   samePricedType: "price" | "both";
   maps: MapCheckConfig;
+  jewels: MapCheckConfig;
 }

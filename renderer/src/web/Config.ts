@@ -160,7 +160,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 37,
+  configVersion: 38,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -710,6 +710,15 @@ function upgradeConfig(_config: Config): Config {
     itemCheck.showItemCheck = true;
 
     config.configVersion = 37;
+  }
+
+  if (config.configVersion < 38) {
+    const itemCheck = config.widgets.find(
+      (w) => w.wmType === "item-check",
+    ) as ItemCheckWidget;
+    itemCheck.jewels = { profile: 1, showNewStats: false, selectedStats: [] };
+
+    config.configVersion = 38;
   }
 
   /* eslint-enable */

@@ -326,6 +326,9 @@
     "search_stat_col": "Stat (found: {0})",
     "new_mods_icon": "Show icon for new mods"
   },
+  "jewel_check": {
+    "name": "Jewel check"
+  },
   "trade_result": {
     "error": "Trade site request failed",
     "matched": "Matched: {0}",

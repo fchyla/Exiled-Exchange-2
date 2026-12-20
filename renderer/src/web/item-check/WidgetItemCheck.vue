@@ -7,6 +7,7 @@
   >
     <template v-if="item">
       <MapCheck v-if="isMapLike" :item="item" :config="config.maps" />
+      <MapCheck v-else-if="isJewel" :item="item" :config="config.jewels" />
       <ItemInfo v-else :item="item" />
     </template>
   </Widget>
@@ -52,6 +53,7 @@ export default {
             { matcher: "Area contains two Unique Bosses", decision: "g--" },
           ],
         },
+        jewels: { profile: 1, showNewStats: false, selectedStats: [] },
       };
     },
   } satisfies WidgetSpec,
@@ -108,6 +110,15 @@ const anchor = computed(() => {
         : ((width - poePanelWidth) / width) * 100,
   };
 });
+
+// ponytail: Sapphire only; add other jewel bases here + their mod lists in settings
+const JEWEL_BASES = ["Sapphire"];
+const isJewel = computed(
+  () =>
+    item.value?.category === ItemCategory.Jewel &&
+    item.value.rarity !== ItemRarity.Unique &&
+    JEWEL_BASES.includes(item.value.info.refName),
+);
 
 const isMapLike = computed(() => {
   if (!item.value) return false;

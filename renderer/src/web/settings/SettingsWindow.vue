@@ -136,6 +136,7 @@ import SettingsItemcheck from "../item-check/settings-item-check.vue";
 import SettingsHelp from "./help.vue";
 import SettingsDebug from "./debug.vue";
 import SettingsMaps from "../map-check/settings-maps.vue";
+import SettingsJewels from "../jewel-check/settings-jewels.vue";
 import SettingsStashSearch from "../stash-search/stash-search-editor.vue";
 import SettingsStopwatch from "../stopwatch/settings-stopwatch.vue";
 import SettingsItemSearch from "../item-search/settings-item-search.vue";
@@ -341,7 +342,7 @@ function menuByType(type?: string) {
     case "timer":
       return [[SettingsStopwatch]];
     case "item-check":
-      return [[SettingsItemcheck, SettingsMaps]];
+      return [[SettingsItemcheck, SettingsMaps, SettingsJewels]];
     case "price-check":
       return [[SettingsPricecheck]];
     case "item-search":
@@ -352,7 +353,7 @@ function menuByType(type?: string) {
       return [
         [SettingsHotkeys, SettingsChat],
         [SettingsGeneral],
-        [SettingsPricecheck, SettingsMaps, SettingsItemcheck],
+        [SettingsPricecheck, SettingsMaps, SettingsJewels, SettingsItemcheck],
         [SettingsLeveling],
         [SettingsHelp, SettingsDebug, SettingsAbout],
       ];

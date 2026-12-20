@@ -45,6 +45,7 @@
 
 <script lang="ts">
 import { STATS_ITERATOR } from "@/assets/data";
+import { SAPPHIRE_MODS } from "../jewel-check/sapphire";
 import {
   StatMatcher,
   StatTag,
@@ -102,16 +103,21 @@ import UiToggle from "@/web/ui/UiToggle.vue";
 import VirtualScroll from "@/web/ui/VirtualScroll.vue";
 import SettingsMatcherEntry from "./SettingsMatcherEntry.vue";
 
-const props = defineProps(configProp());
+const props = defineProps({
+  ...configProp(),
+  kind: { type: String as () => "maps" | "jewels", default: "maps" },
+});
 
 const widget = computed(() =>
   findWidget<ItemCheckWidget>("item-check", props.config)!,
 );
 
+const checkConfig = computed(() => widget.value[props.kind]);
+
 const selectedProfileMatchers = computed(() => {
-  const { profile } = widget.value.maps;
+  const { profile } = checkConfig.value;
   const matchers = new Set<string>();
-  for (const entry of widget.value.maps.selectedStats) {
+  for (const entry of checkConfig.value.selectedStats) {
     if (decisionHasColor(entry.decision, profile)) {
       matchers.add(entry.matcher);
     }
@@ -120,13 +126,17 @@ const selectedProfileMatchers = computed(() => {
 });
 
 const outdatedTranslationList = computed<StatMatcher[]>(() => {
-  const { profile } = widget.value.maps;
-  return widget.value.maps.selectedStats
+  const { profile } = checkConfig.value;
+  return checkConfig.value.selectedStats
     .filter((entry) => isOutdated(profile, entry))
     .map((entry) => ({ matchStr: entry.matcher, tag: StatTag.Outdated }));
 });
 
-const areaStatsDb = computed(() => findAllAreaMods());
+const areaStatsDb = computed(() =>
+  props.kind === "jewels"
+    ? SAPPHIRE_MODS.map((matchStr) => ({ matchStr }))
+    : findAllAreaMods(),
+);
 const search = ref("");
 const onlySelected = ref(false);
 const filteredStats = computed<StatMatcher[]>(() => {
@@ -144,9 +154,9 @@ const filteredStats = computed<StatMatcher[]>(() => {
   return [...outdatedTranslationList.value, ...filtered];
 });
 
-const selectedStats = computed(() => widget.value.maps.selectedStats);
-const profile = computed(() => widget.value.maps.profile);
+const selectedStats = computed(() => checkConfig.value.selectedStats);
+const profile = computed(() => checkConfig.value.profile);
 const fontSize = computed(() => props.config.fontSize);
-const showNewStats = configModelValue(() => widget.value.maps, "showNewStats");
+const showNewStats = configModelValue(() => checkConfig.value, "showNewStats");
 const { t } = useI18nNs("map_check");
 </script>
