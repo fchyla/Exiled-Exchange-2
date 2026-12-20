@@ -111,8 +111,8 @@ const anchor = computed(() => {
   };
 });
 
-// ponytail: Sapphire only; add other jewel bases here + their mod lists in settings
-const JEWEL_BASES = ["Sapphire"];
+// ponytail: add Time-Lost bases here + their mods to jewel-mods.ts
+const JEWEL_BASES = ["Ruby", "Emerald", "Sapphire", "Diamond"];
 const isJewel = computed(
   () =>
     item.value?.category === ItemCategory.Jewel &&

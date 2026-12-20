@@ -45,7 +45,7 @@
 
 <script lang="ts">
 import { STATS_ITERATOR } from "@/assets/data";
-import { SAPPHIRE_MODS } from "../jewel-check/sapphire";
+import { JEWEL_MODS } from "../jewel-check/jewel-mods";
 import {
   StatMatcher,
   StatTag,
@@ -134,7 +134,7 @@ const outdatedTranslationList = computed<StatMatcher[]>(() => {
 
 const areaStatsDb = computed(() =>
   props.kind === "jewels"
-    ? SAPPHIRE_MODS.map((matchStr) => ({ matchStr }))
+    ? JEWEL_MODS.map((matchStr) => ({ matchStr }))
     : findAllAreaMods(),
 );
 const search = ref("");
