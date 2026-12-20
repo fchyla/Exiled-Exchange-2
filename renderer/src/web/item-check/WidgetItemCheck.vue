@@ -111,8 +111,16 @@ const anchor = computed(() => {
   };
 });
 
-// ponytail: add Time-Lost bases here + their mods to jewel-mods.ts
-const JEWEL_BASES = ["Ruby", "Emerald", "Sapphire", "Diamond"];
+const JEWEL_BASES = [
+  "Ruby",
+  "Emerald",
+  "Sapphire",
+  "Diamond",
+  "Time-Lost Ruby",
+  "Time-Lost Emerald",
+  "Time-Lost Sapphire",
+  "Time-Lost Diamond",
+];
 const isJewel = computed(
   () =>
     item.value?.category === ItemCategory.Jewel &&
