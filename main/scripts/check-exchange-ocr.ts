@@ -40,6 +40,23 @@ const FIXTURES: Record<string, string[]> = {
     "",
     "",
   ],
+  "screenshot-0007.png": [
+    "Exalted Orb",
+    "Chaos Orb",
+    "12.12 : 1",
+    "800",
+    "12.36 : 1",
+    "11",
+  ],
+  // no sellers: only the competing book, under a "Competing Trades" header
+  "screenshot-0008.png": [
+    "Fracturing Orb",
+    "Orb of Annulment",
+    "",
+    "",
+    "1 : 6",
+    "72",
+  ],
 };
 
 const norm = (s: string) =>

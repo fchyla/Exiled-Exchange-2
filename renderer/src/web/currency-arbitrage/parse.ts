@@ -6,11 +6,20 @@ export interface Ratio {
 }
 
 const NUM = "(\\d+(?:\\.\\d+)?)";
-const RATIO_RE = new RegExp(`^<?\\s*${NUM}\\s*:\\s*${NUM}$`);
+const RATIO_RE = new RegExp(`^<?\\s*${NUM}?\\s*:\\s*${NUM}?$`);
 
 export function parseRatio(s: string): Ratio | null {
   const m = RATIO_RE.exec(s.trim());
-  if (!m) return null;
+  if (!m || (m[1] === undefined && m[2] === undefined)) return null;
+  // ponytail: the exchange always shows one side as 1, and OCR sometimes drops
+  // that thin "1" ("12.12 :"). Fill it in only when the side that was read is
+  // not itself 1, so "1 :" (the large side lost) still fails.
+  if (m[1] === undefined || m[2] === undefined) {
+    const read = Number(m[1] ?? m[2]);
+    if (read === 1) return null;
+    m[1] ??= "1";
+    m[2] ??= "1";
+  }
   const want = Number(m[1]);
   const have = Number(m[2]);
   return want > 0 && have > 0 ? { want, have } : null;
@@ -96,8 +105,11 @@ export function parseExchangeRead(
   const from = matchCurrency(haveName);
   if (!to || !from) return fail("Unknown currency name");
   if (to === from) return fail("Want and have are the same currency");
+  if (availStr.trim() === "") {
+    return fail("No sellers in this direction, nothing to store");
+  }
   const available = parseRatio(availStr);
-  if (!available) return fail("No available trade ratio");
+  if (!available) return fail("Unreadable available ratio");
   const stock = parseStock(stockStr);
   if (stock === null) return fail("Unreadable stock");
   // only an empty string means "no competing orders"; garbage is rejected

@@ -90,6 +90,17 @@ export class CurrencyExchangeReader {
 
     try {
       const header = ocr(HEADER, "");
+      // no sellers: only the competing book, drawn where the available one sits
+      if (/competing/i.test(header)) {
+        return [
+          ocr(WANT_NAME, ""),
+          ocr(HAVE_NAME, ""),
+          "",
+          "",
+          ratio(AVAILABLE_RATIO),
+          stock(AVAILABLE_STOCK),
+        ];
+      }
       if (!/available/i.test(header)) {
         if (!/ratio|stock/i.test(header)) return [];
         return [
