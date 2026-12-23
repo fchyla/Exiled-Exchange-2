@@ -26,7 +26,7 @@
         <tr class="text-gray-400">
           <th class="text-left">Loops (instant)</th>
           <th class="text-right">profit</th>
-          <th class="text-right">posted</th>
+          <th class="text-sky-300 text-right italic">posted</th>
           <th class="text-right">stock</th>
           <th class="text-right">age</th>
         </tr>
@@ -40,7 +40,7 @@
         >
           <td>{{ l.path.map(short).join(" → ") }}</td>
           <td class="text-right">{{ pct(l.profitPct) }}</td>
-          <td class="text-right">
+          <td class="text-right italic" :class="{ 'text-sky-300': !l.stale }">
             {{ l.postedProfitPct == null ? "…" : pct(l.postedProfitPct) }}
           </td>
           <td class="text-right">
