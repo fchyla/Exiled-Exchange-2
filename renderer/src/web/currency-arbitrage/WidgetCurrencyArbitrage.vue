@@ -1,5 +1,10 @@
 <template>
-  <widget :config="config" move-handles="corners">
+  <widget
+    :config="config"
+    move-handles="corners"
+    :inline-edit="false"
+    :removable="false"
+  >
     <div
       class="flex w-[640px] flex-col gap-3 rounded bg-gray-900 p-2 text-sm text-gray-100"
     >
