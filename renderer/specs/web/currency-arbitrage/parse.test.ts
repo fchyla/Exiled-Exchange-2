@@ -78,6 +78,13 @@ describe("parseExchangeRead", () => {
   test("screenshot 3", () => {
     expect(parseExchangeRead(S3, 1).ok).toBe(true);
   });
+  test("accepts a wide but real spread (screenshot 23)", () => {
+    const res = parseExchangeRead(
+      ["Fracturing Orb", "Orb of Annulment", "1 : 14", "3", "1 : 6", "12"],
+      1,
+    );
+    expect(res.ok).toBe(true);
+  });
   test("rejects a dropped decimal point in the competing ratio", () => {
     const res = parseExchangeRead(
       ["Exalted Orb", "Chaos Orb", "11.93 : 1", "704", "1196 : 1", "135"],

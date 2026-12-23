@@ -120,8 +120,8 @@ export function parseExchangeRead(
   if (competing && perHave(competing) <= perHave(available)) {
     return fail("Crossed book: competing rate is not above available rate");
   }
-  // real spreads are ~1%; a dropped "." on one row gives >= 10x
-  if (competing && perHave(competing) / perHave(available) > 2) {
+  // thin books reach ~2.3x (screenshot 23); a dropped "." on one row gives >= 10x
+  if (competing && perHave(competing) / perHave(available) > 5) {
     return fail("Spread too wide — likely misread");
   }
   return {
