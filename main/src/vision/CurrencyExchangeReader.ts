@@ -20,6 +20,10 @@ const AVAILABLE_RATIO: Box = { x: -555, y: 290, w: 135, h: 27 };
 const AVAILABLE_STOCK: Box = { x: -420, y: 290, w: 125, h: 27 };
 const COMPETING_RATIO: Box = { x: -555, y: 551, w: 135, h: 27 };
 const COMPETING_STOCK: Box = { x: -420, y: 551, w: 125, h: 27 };
+// With no competing orders the "Available Trades" header is gone: the book
+// moves up so its "Ratio | Stock" row sits in the HEADER box.
+const NO_COMPETING_SHIFT = -36;
+const shifted = (box: Box): Box => ({ ...box, y: box.y + NO_COMPETING_SHIFT });
 
 export class CurrencyExchangeReader {
   static create(): CurrencyExchangeReader {
@@ -85,7 +89,18 @@ export class CurrencyExchangeReader {
     const stock = (box: Box) => ocr(box, "0123456789,");
 
     try {
-      if (!/available/i.test(ocr(HEADER, ""))) return [];
+      const header = ocr(HEADER, "");
+      if (!/available/i.test(header)) {
+        if (!/ratio|stock/i.test(header)) return [];
+        return [
+          ocr(WANT_NAME, ""),
+          ocr(HAVE_NAME, ""),
+          ratio(shifted(AVAILABLE_RATIO)),
+          stock(shifted(AVAILABLE_STOCK)),
+          "",
+          "",
+        ];
+      }
       return [
         ocr(WANT_NAME, ""),
         ocr(HAVE_NAME, ""),
