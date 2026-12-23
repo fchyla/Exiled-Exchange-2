@@ -1,3 +1,5 @@
+import type { CurrencyId, RateBook } from "@/web/currency-arbitrage/currencies";
+
 export interface Widget {
   wmId: number;
   wmType: string;
@@ -86,4 +88,15 @@ export interface NotepadWidget extends Widget {
   anchor: Anchor;
   notepadBody: string;
   notepadSize: 0 | 1 | 2;
+}
+
+export interface CurrencyArbitrageWidget extends Widget {
+  anchor: Anchor;
+  hotkey: string | null;
+  staleMinutes: number;
+  rates: RateBook;
+  pathFrom: CurrencyId;
+  pathTo: CurrencyId;
+  pathAmount: number;
+  quickAmounts: Record<CurrencyId, number>;
 }

@@ -297,6 +297,11 @@
     "placeholder": "Type your notes here…",
     "width": "Width:"
   },
+  "currency_arbitrage": {
+    "name": "Currency arbitrage",
+    "hotkey": "Read currency exchange",
+    "stale_minutes": "Rates are stale after (minutes)"
+  },
   "stash_search": {
     "enable_keys": "Keys",
     "name": "Stash search",

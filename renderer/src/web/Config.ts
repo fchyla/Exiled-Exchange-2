@@ -864,6 +864,15 @@ function getConfigForHost(): HostConfig {
           action: { type: "ocr-text", target: "heist-gems" },
         });
       }
+    } else if (widget.wmType === "currency-arbitrage") {
+      const arbitrage = widget as widget.CurrencyArbitrageWidget;
+      if (arbitrage.hotkey) {
+        actions.push({
+          shortcut: arbitrage.hotkey,
+          keepModKeys: true,
+          action: { type: "ocr-text", target: "currency-exchange" },
+        });
+      }
     }
   }
 
