@@ -10,11 +10,11 @@ Spot valuable jewels at a glance, without calling the trade API.
 
 ### Currency arbitrage
 Find profitable currency loops from the in-game Currency Exchange.
-- Add the **Currency Arbitrage** widget from the widget menu. Its settings hold the capture hotkey and the stale threshold (default 5 minutes).
+- The **Currency arbitrage** widget is available in the overlay: it opens on its own the first time, and after you hide it, reopen it from its **Currency arbitrage** button in the widget menu. Its settings hold the capture hotkey and the stale threshold (default 5 minutes).
 - Open a pair in the Currency Exchange and press the hotkey. One press stores one direction (Have → Want) at the top Available Trades rate. 20 captures cover all directions of Divine, Chaos, Annulment, Exalted and Fracturing.
 - Shows profitable 2- and 3-step loops (instant profit, plus a "posted" figure for posting one tick inside the spread), the rate matrix with ages, a path calculator and a quick-reference table.
 - Bad reads are rejected and shown.
-- Linux (X11) only for capture. Needs OCR data installed, see `docs/ocr-guide.md`.
+- Capture verified on Linux (X11). Needs OCR data installed, see `docs/ocr-guide.md`.
 
 ### Fixes
 - Map/Jewel check no longer shows a false red **Outdated** tag on selected mods whose wording is shared by several stats (e.g. *increased maximum Energy Shield*).

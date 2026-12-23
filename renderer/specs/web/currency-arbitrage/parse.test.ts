@@ -9,6 +9,7 @@ import {
 
 const r = (want: number, have: number) => ({ want, have });
 const S2 = ["Exalted Orb", "Divine Orb", "296 : 1", "3,256", "299 : 1", "13"];
+const S3 = ["Exalted Orb", "Chaos Orb", "11.93 : 1", "704", "11.96 : 1", "135"];
 const S4 = ["Divine Orb", "Chaos Orb", "1 : 25.49", "59", "1 : 25.31", "886"];
 
 describe("parseRatio", () => {
@@ -69,6 +70,17 @@ describe("parseExchangeRead", () => {
     expect(res.capture.from).toBe("chaos");
     expect(res.capture.to).toBe("divine");
     expect(res.capture.rate).toBeCloseTo(1 / 25.49, 10);
+  });
+  test("screenshot 3", () => {
+    expect(parseExchangeRead(S3, 1).ok).toBe(true);
+  });
+  test("rejects a dropped decimal point in the competing ratio", () => {
+    const res = parseExchangeRead(
+      ["Exalted Orb", "Chaos Orb", "11.93 : 1", "704", "1196 : 1", "135"],
+      1,
+    );
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.reason).toMatch(/spread too wide/i);
   });
   test.each([
     ["panel not found", []],

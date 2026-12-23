@@ -86,7 +86,9 @@ export function parseExchangeRead(
     paragraphs,
   });
   if (paragraphs.length === 1 && paragraphs[0] === "!ocr-unavailable") {
-    return fail("OCR unavailable, see docs/ocr-guide.md");
+    return fail(
+      "Capture or OCR failed (see app log). OCR data: docs/ocr-guide.md",
+    );
   }
   if (paragraphs.length !== 6) return fail("Exchange panel not found");
   const [wantName, haveName, availStr, stockStr, compStr] = paragraphs;
@@ -105,6 +107,10 @@ export function parseExchangeRead(
   }
   if (competing && perHave(competing) <= perHave(available)) {
     return fail("Crossed book: competing rate is not above available rate");
+  }
+  // real spreads are ~1%; a dropped "." on one row gives >= 10x
+  if (competing && perHave(competing) / perHave(available) > 2) {
+    return fail("Spread too wide — likely misread");
   }
   return {
     ok: true,

@@ -133,12 +133,14 @@
 
 <script lang="ts">
 import type { WidgetSpec } from "@/web/overlay/interfaces";
+import { initArbitrageWidget } from "./store";
 
 export default {
   widget: {
     type: "currency-arbitrage",
     instances: "single",
     trNameKey: "currency_arbitrage.name",
+    initInstance: () => initArbitrageWidget(),
   } satisfies WidgetSpec,
 };
 </script>
@@ -165,6 +167,7 @@ const { t } = useI18nNs("currency_arbitrage");
 if (props.config.wmFlags[0] === "uninitialized") {
   const config = props.config;
   config.anchor = { pos: "tl", x: 5, y: 20 };
+  config.wmTitle = t(":name"); // widget-menu button label
   config.wmFlags = ["invisible-on-blur"];
   config.hotkey = null;
   config.staleMinutes = 5;
@@ -195,7 +198,8 @@ const now = shallowRef(Date.now());
 const timer = setInterval(() => (now.value = Date.now()), 1000);
 onUnmounted(() => clearInterval(timer));
 
-const stale = (at: number) => isStale(at, now.value, props.config.staleMinutes);
+const stale = (at: number) =>
+  isStale(at, now.value, Number(props.config.staleMinutes) || 5);
 
 const loops = computed(() =>
   findLoops(props.config.rates)

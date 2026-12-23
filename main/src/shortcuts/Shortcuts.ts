@@ -265,15 +265,23 @@ export class Shortcuts {
             const { action } = entry;
             const pressTime = Date.now();
             captureGameWindow(this.poeWindow, this.poeWindow.windowTitle)
-              .then(async (image) => await this.ocrWorker.readCurrencyExchange(image))
+              .then(
+                async (image) =>
+                  await this.ocrWorker.readCurrencyExchange(image),
+              )
               .then((paragraphs) => ({
                 paragraphs,
                 ocrTime: Date.now() - pressTime,
               }))
-              .catch(() => ({
-                paragraphs: ["!ocr-unavailable"],
-                ocrTime: Date.now() - pressTime,
-              }))
+              .catch((err) => {
+                this.logger.write(
+                  `error [Shortcuts] currency exchange read failed: ${err}`,
+                );
+                return {
+                  paragraphs: ["!ocr-unavailable"],
+                  ocrTime: Date.now() - pressTime,
+                };
+              })
               .then(({ paragraphs, ocrTime }) => {
                 this.server.sendEventTo("last-active", {
                   name: "MAIN->CLIENT::ocr-text",

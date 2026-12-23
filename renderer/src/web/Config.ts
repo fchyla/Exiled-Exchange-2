@@ -8,6 +8,7 @@ import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
+import { ensureArbitrageWidget } from "./currency-arbitrage/store";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -720,6 +721,10 @@ function upgradeConfig(_config: Config): Config {
 
     config.configVersion = 38;
   }
+
+  // ponytail: fork-only widget, ensured on every load instead of a
+  // configVersion bump so upstream migrations keep merging cleanly
+  ensureArbitrageWidget(config.widgets as widget.Widget[]);
 
   /* eslint-enable */
 

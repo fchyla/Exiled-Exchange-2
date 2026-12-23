@@ -20,6 +20,9 @@ export async function captureGameWindow(
   });
   const source = sources.find((s) => s.name === windowTitle);
   if (!source) throw new Error(`Window "${windowTitle}" not found`);
+  if (source.thumbnail.isEmpty()) {
+    throw new Error(`Window "${windowTitle}" captured an empty image`);
+  }
   const size = source.thumbnail.getSize();
   // toBitmap() is BGRA, same as the win32 screenshot
   return { ...size, data: new Uint8Array(source.thumbnail.toBitmap()) };
