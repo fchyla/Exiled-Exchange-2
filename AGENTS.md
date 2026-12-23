@@ -48,3 +48,4 @@ Then follow the normal flow. Keep fork changes in fork-only files where possible
 
 - Jewel check: `renderer/src/web/jewel-check/`. It reuses the Map check UI (`renderer/src/web/map-check/`). The mod list in `jewel-mods.ts` was generated from the jewel mod dumps (`*.txt` in the repo root, untracked). `renderer/specs/web/jewel-check/jewel-mods.test.ts` checks it against the stat data.
 - Upstream update notice: `main/src/AppUpdater.ts`, `main/src/is-newer-version.ts`.
+- Currency arbitrage: `renderer/src/web/currency-arbitrage/` (widget), `main/src/vision/CurrencyExchangeReader.ts` and `main/src/vision/capture.ts` (screen capture + OCR). Dev check: `main/scripts/check-exchange-ocr.ts`, needs the untracked screenshots in `local-assets/`.
