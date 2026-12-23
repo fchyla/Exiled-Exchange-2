@@ -31,6 +31,15 @@ const FIXTURES: Record<string, string[]> = {
     "1 : 25.31",
     "886",
   ],
+  // no competing orders: header replaced by a banner, book shifted up
+  "screenshot-0006.png": [
+    "Orb of Annulment",
+    "Fracturing Orb",
+    "6 : 1",
+    "72",
+    "",
+    "",
+  ],
 };
 
 const norm = (s: string) =>

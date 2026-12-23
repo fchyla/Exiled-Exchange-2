@@ -114,6 +114,19 @@ describe("parseExchangeRead", () => {
     );
     expect(res.ok && res.capture.postedRate).toBeNull();
   });
+  test("screenshot-0006, no competing orders", () => {
+    const res = parseExchangeRead(
+      ["Orb of Annulment", "Fracturing Orb", "6 : 1", "72", "", ""],
+      1,
+    );
+    expect(res.ok && res.capture).toMatchObject({
+      from: "fracturing",
+      to: "annul",
+      rate: 6,
+      postedRate: null,
+      stock: 72,
+    });
+  });
   test("ocr unavailable", () => {
     const res = parseExchangeRead(["!ocr-unavailable"], 1);
     expect(res.ok).toBe(false);
