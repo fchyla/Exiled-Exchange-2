@@ -92,28 +92,29 @@ export class CurrencyExchangeReader {
     };
     const ocr = (box: Box, whitelist: string) =>
       recognize(box, whitelist, null);
-    // Otsu reads most rows, but when a box is mostly the textured top-row
-    // highlight (a lone "1" or "4" in stock) it picks the texture and loses
-    // the digit. Retry with fixed cut-offs at the cream text brightness and
-    // keep the first read that has the expected shape.
-    // ponytail: brute-force retries, ~3x OCR time on bad rows only.
-    const THRESHOLDS = [0, 150, 130];
+    // No single cut-off reads every box: Otsu loses a lone digit on the
+    // textured top-row highlight, and Tesseract flips "5" to "9"/"0" at
+    // some stroke weights (screenshots 4, 7, 24). Read at several cut-offs
+    // and take the most common read with the expected shape; ties go to
+    // the earlier cut-off. If none has the shape, return the Otsu read.
+    // ponytail: 5 OCR passes per number box; cache per box if it gets slow.
+    const THRESHOLDS = [0, 110, 130, 150, 170];
     const digits = (box: Box, whitelist: string, valid: RegExp) => {
-      let first = "";
-      for (const t of THRESHOLDS) {
-        const text = recognize(box, whitelist, t);
-        if (valid.test(text)) return text;
-        if (t === 0) first = text;
-      }
-      return first;
+      const reads = THRESHOLDS.map((t) => recognize(box, whitelist, t));
+      const good = reads.filter((r) => valid.test(r));
+      const votes = (r: string) => good.filter((g) => g === r).length;
+      return good.reduce((a, b) => (votes(b) > votes(a) ? b : a), reads[0]);
     };
+    // numbers never start with 0 unless it's "0.x"; rejects "00", "09"
+    const NUM = String.raw`(0|[1-9]\d*)(\.\d+)?`;
     const ratio = (box: Box) =>
-      digits(box, "0123456789.,:", /^\d+(\.\d+)?\s*:\s*\d+(\.\d+)?$/).replace(
-        /\s*:\s*/,
-        " : ",
-      );
+      digits(
+        box,
+        "0123456789.,:",
+        new RegExp(`^${NUM}\\s*:\\s*${NUM}$`),
+      ).replace(/\s*:\s*/, " : ");
     const stock = (box: Box) =>
-      digits(box, "0123456789,", /^\d{1,3}(,\d{3})*$/);
+      digits(box, "0123456789,", /^[1-9]\d{0,2}(,\d{3})*$/);
 
     try {
       const header = ocr(HEADER, "");

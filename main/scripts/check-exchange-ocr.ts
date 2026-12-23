@@ -75,6 +75,14 @@ const FIXTURES: Record<string, string[]> = {
     "1 : 6",
     "72",
   ],
+  "screenshot-0024.png": [
+    "Chaos Orb",
+    "Fracturing Orb",
+    "59 : 1",
+    "59",
+    "60 : 1",
+    "3",
+  ],
 };
 
 const norm = (s: string) =>
