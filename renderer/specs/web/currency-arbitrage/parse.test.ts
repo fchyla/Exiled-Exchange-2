@@ -20,9 +20,13 @@ describe("parseRatio", () => {
     ["12 : 1", r(12, 1)],
     ["12.00 : 1", r(12, 1)],
     ["< 293 : 1", r(293, 1)],
+    // OCR dropped the thin "1"
+    ["12.12 :", r(12.12, 1)],
+    [": 25.49", r(1, 25.49)],
   ])("%s", (s, want) => expect(parseRatio(s)).toEqual(want));
-  test.each(["29G : 1", "296", "0 : 1", ""])("rejects %j", (s) =>
-    expect(parseRatio(s)).toBeNull(),
+  test.each(["29G : 1", "296", "0 : 1", "", ":", "1 :", ": 1", "0 :"])(
+    "rejects %j",
+    (s) => expect(parseRatio(s)).toBeNull(),
   );
 });
 
@@ -126,6 +130,14 @@ describe("parseExchangeRead", () => {
       postedRate: null,
       stock: 72,
     });
+  });
+  test("screenshot-0008, no sellers", () => {
+    const res = parseExchangeRead(
+      ["Fracturing Orb", "Orb of Annulment", "", "", "1 : 6", "72"],
+      1,
+    );
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.reason).toMatch(/sellers/i);
   });
   test("ocr unavailable", () => {
     const res = parseExchangeRead(["!ocr-unavailable"], 1);

@@ -40,7 +40,8 @@ export class CurrencyExchangeReader {
 
     const scale = screenshot.height / REFERENCE_HEIGHT;
     const centreX = screenshot.width / 2;
-    const crop = (box: Box, binarize: boolean) => {
+    // threshold: 0 = Otsu, >0 = fixed cut-off, null = invert only (names)
+    const crop = (box: Box, threshold: number | null) => {
       const x = Math.max(0, Math.round(centreX + box.x * scale));
       const y = Math.max(0, Math.round(box.y * scale));
       const w = Math.min(Math.round(box.w * scale), gray.cols - x);
@@ -57,9 +58,10 @@ export class CurrencyExchangeReader {
         cv.INTER_CUBIC,
       );
       roi.delete();
-      if (binarize) {
+      if (threshold !== null) {
         // light digits on textured dark background -> black on white
-        cv.threshold(out, out, 0, 255, cv.THRESH_BINARY_INV | cv.THRESH_OTSU);
+        const mode = threshold === 0 ? cv.THRESH_OTSU : 0;
+        cv.threshold(out, out, threshold, 255, cv.THRESH_BINARY_INV | mode);
         cv.copyMakeBorder(
           out,
           out,
@@ -75,8 +77,12 @@ export class CurrencyExchangeReader {
       }
       return out;
     };
-    const ocr = (box: Box, whitelist: string) => {
-      const mat = crop(box, whitelist !== "");
+    const recognize = (
+      box: Box,
+      whitelist: string,
+      threshold: number | null,
+    ) => {
+      const mat = crop(box, threshold);
       Bindings.ocrSetImage(mat.data, mat.cols, mat.rows, mat.channels());
       mat.delete();
       tessApi.SetVariable("tessedit_pageseg_mode", "7"); // single line
@@ -84,12 +90,44 @@ export class CurrencyExchangeReader {
       tessApi.Recognize();
       return (tessApi.GetUTF8Text() as string).trim().replace(/\s+/g, " ");
     };
+    const ocr = (box: Box, whitelist: string) =>
+      recognize(box, whitelist, null);
+    // Otsu reads most rows, but when a box is mostly the textured top-row
+    // highlight (a lone "1" or "4" in stock) it picks the texture and loses
+    // the digit. Retry with fixed cut-offs at the cream text brightness and
+    // keep the first read that has the expected shape.
+    // ponytail: brute-force retries, ~3x OCR time on bad rows only.
+    const THRESHOLDS = [0, 150, 130];
+    const digits = (box: Box, whitelist: string, valid: RegExp) => {
+      let first = "";
+      for (const t of THRESHOLDS) {
+        const text = recognize(box, whitelist, t);
+        if (valid.test(text)) return text;
+        if (t === 0) first = text;
+      }
+      return first;
+    };
     const ratio = (box: Box) =>
-      ocr(box, "0123456789.,:").replace(/\s*:\s*/, " : ");
-    const stock = (box: Box) => ocr(box, "0123456789,");
+      digits(box, "0123456789.,:", /^\d+(\.\d+)?\s*:\s*\d+(\.\d+)?$/).replace(
+        /\s*:\s*/,
+        " : ",
+      );
+    const stock = (box: Box) =>
+      digits(box, "0123456789,", /^\d{1,3}(,\d{3})*$/);
 
     try {
       const header = ocr(HEADER, "");
+      // no sellers: only the competing book, drawn where the available one sits
+      if (/competing/i.test(header)) {
+        return [
+          ocr(WANT_NAME, ""),
+          ocr(HAVE_NAME, ""),
+          "",
+          "",
+          ratio(AVAILABLE_RATIO),
+          stock(AVAILABLE_STOCK),
+        ];
+      }
       if (!/available/i.test(header)) {
         if (!/ratio|stock/i.test(header)) return [];
         return [
