@@ -98,8 +98,11 @@ export function parseExchangeRead(
   if (!available) return fail("No available trade ratio");
   const stock = parseStock(stockStr);
   if (stock === null) return fail("Unreadable stock");
-  // ponytail: garbled competing ratio is treated as "no competing order"
-  const competing = parseRatio(compStr);
+  // only an empty string means "no competing orders"; garbage is rejected
+  const competing = compStr.trim() === "" ? null : parseRatio(compStr);
+  if (compStr.trim() !== "" && !competing) {
+    return fail("Unreadable competing ratio");
+  }
   if (competing && perHave(competing) <= perHave(available)) {
     return fail("Crossed book: competing rate is not above available rate");
   }

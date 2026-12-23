@@ -72,9 +72,23 @@ describe("parseExchangeRead", () => {
   });
   test.each([
     ["panel not found", []],
-    ["want = have", ["Divine Orb", "Divine Orb", "296 : 1", "5", "299 : 1", "1"]],
-    ["unknown name", ["Mirror of Kalandra", "Divine Orb", "296 : 1", "5", "299 : 1", "1"]],
+    [
+      "want = have",
+      ["Divine Orb", "Divine Orb", "296 : 1", "5", "299 : 1", "1"],
+    ],
+    [
+      "unknown name",
+      ["Mirror of Kalandra", "Divine Orb", "296 : 1", "5", "299 : 1", "1"],
+    ],
     ["no sellers", ["Exalted Orb", "Divine Orb", "", "", "", ""]],
+    [
+      "garbled competing",
+      ["Exalted Orb", "Divine Orb", "296 : 1", "5", "29G : 1", "1"],
+    ],
+    [
+      "equal rates",
+      ["Exalted Orb", "Divine Orb", "296 : 1", "5", "296 : 1", "1"],
+    ],
     ["crossed", ["Exalted Orb", "Divine Orb", "299 : 1", "5", "296 : 1", "1"]],
   ])("rejects %s", (_n, p) => {
     const res = parseExchangeRead(p, 1);
