@@ -173,7 +173,7 @@ if (props.config.wmFlags[0] === "uninitialized") {
   const config = props.config;
   config.anchor = { pos: "tl", x: 5, y: 20 };
   config.wmTitle = t(":name"); // widget-menu button label
-  config.wmFlags = ["invisible-on-blur"];
+  config.wmFlags = [];
   config.hotkey = null;
   config.staleMinutes = 5;
   config.rates = {};
@@ -185,6 +185,11 @@ if (props.config.wmFlags[0] === "uninitialized") {
   ) as Record<CurrencyId, number>;
   wm.show(config.wmId);
 }
+// ponytail: stays visible in game so the capture status line can be seen;
+// drops the flag from configs created before this change.
+props.config.wmFlags = props.config.wmFlags.filter(
+  (f) => f !== "invisible-on-blur",
+);
 
 const status = shallowRef<ReturnType<typeof parseExchangeRead> | null>(null);
 
