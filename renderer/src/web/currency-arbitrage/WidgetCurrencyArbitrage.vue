@@ -29,10 +29,10 @@
 
       <table>
         <tr class="text-gray-400">
-          <th class="text-left">Loops (instant)</th>
-          <th class="text-right">profit</th>
+          <th class="text-left">Loop</th>
+          <th class="text-right">chain</th>
+          <th class="text-right">gain</th>
           <th class="text-sky-300 text-right italic">posted</th>
-          <th class="text-right">stock</th>
           <th class="text-right">age</th>
         </tr>
         <tr v-if="!loops.length">
@@ -41,15 +41,20 @@
         <tr
           v-for="l in loops"
           :key="l.path.join('>')"
-          :class="{ 'text-gray-500': l.stale }"
+          :class="{ 'text-gray-500': l.stale || !l.counts }"
         >
-          <td>{{ l.path.map(short).join(" → ") }}</td>
-          <td class="text-right">{{ pct(l.profitPct) }}</td>
-          <td class="text-right italic" :class="{ 'text-sky-300': !l.stale }">
-            {{ l.postedProfitPct == null ? "…" : pct(l.postedProfitPct) }}
-          </td>
-          <td class="text-right">
-            {{ fmt(l.stockLimit) }} {{ short(l.path[0]) }}
+          <td>{{ l.rotation.map(short).join(" → ") }}</td>
+          <template v-if="l.counts">
+            <td class="text-right">{{ l.counts.join(" → ") }}</td>
+            <td class="text-right">
+              +{{ l.gain }} ({{ l.wholePct!.toFixed(1) }}%)
+            </td>
+            <td class="text-right italic" :class="{ 'text-sky-300': !l.stale }">
+              {{ l.postedCounts?.at(-1) ?? "…" }}
+            </td>
+          </template>
+          <td v-else colspan="3" class="text-right">
+            needs more stock than the top row has
           </td>
           <td class="text-right">{{ age(l.oldestAt) }}</td>
         </tr>
@@ -104,8 +109,8 @@
           />
         </div>
         <div class="text-gray-300">
-          direct {{ paths.direct == null ? "—" : fmt(paths.direct) }} · best
-          2-step {{ route(paths.twoStep) }} · best 3-step
+          direct {{ paths.direct?.at(-1) ?? "—" }} · best 2-step
+          {{ route(paths.twoStep) }} · best 3-step
           {{ route(paths.threeStep) }}
         </div>
       </div>
@@ -215,7 +220,12 @@ const loops = computed(() =>
   findLoops(props.config.rates)
     .filter((l) => l.profitPct > 0)
     .map((l) => ({ ...l, stale: stale(l.oldestAt) }))
-    .sort((a, b) => +a.stale - +b.stale || b.profitPct - a.profitPct),
+    .sort(
+      (a, b) =>
+        +a.stale - +b.stale ||
+        +!a.counts - +!b.counts ||
+        (a.counts ? b.wholePct! - a.wholePct! : b.profitPct - a.profitPct),
+    ),
 );
 
 function cell(from: CurrencyId, to: CurrencyId) {
@@ -244,9 +254,10 @@ const NAMES = Object.fromEntries(
 const short = (id: CurrencyId) => NAMES[id];
 
 const fmt = (n: number) => String(Number(n.toPrecision(4)));
-const pct = (n: number) => `${n > 0 ? "+" : ""}${n.toFixed(1)}%`;
 const route = (r: Route | null) =>
-  r ? `${fmt(r.amount)} via ${r.via.map(short).join(", ")}` : "—";
+  r
+    ? `${r.counts.at(-1)} via ${r.via.map(short).join(", ")} (${r.counts.join(" → ")})`
+    : "—";
 
 function age(at: number) {
   const s = Math.max(0, Math.floor((now.value - at) / 1000));
