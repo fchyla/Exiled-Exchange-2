@@ -100,7 +100,8 @@ function evalLoop(book: RateBook, path: CurrencyId[]): Loop | null {
   const cycle = path.slice(0, -1);
   let rotation = path;
   let counts: number[] | null = null;
-  for (let r = 0; r < cycle.length; r++) {
+  // flooring can never turn a product <= 1 into a gain; skip the search
+  for (let r = 0; r < (product > 1 ? cycle.length : 0); r++) {
     const rot = [...cycle.slice(r), ...cycle.slice(0, r), cycle[r]];
     const c = smallestPaying(book, rot);
     if (!c) continue;

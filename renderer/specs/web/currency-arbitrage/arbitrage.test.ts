@@ -170,9 +170,18 @@ describe("whole-orb loops", () => {
     expect(l.rotation).toEqual(l.path);
     expect(l.counts).toEqual([50, 1275, 51]);
   });
-  test("stock cap", () => {
+  test("stock cap cuts one rotation, the other still pays", () => {
     const l = find(
-      // both legs capped: the chaos-start rotation would otherwise still pay
+      dc(10.5, 1 / 10, { "divine>chaos": { stock: 100 } }),
+      "divine",
+      "chaos",
+      "divine",
+    )!;
+    expect(l.rotation).toEqual(["chaos", "divine", "chaos"]);
+    expect(l.counts).toEqual([20, 2, 21]);
+  });
+  test("stock cap on every rotation", () => {
+    const l = find(
       dc(10.5, 1 / 10, {
         "divine>chaos": { stock: 100 },
         "chaos>divine": { stock: 1 },
@@ -183,6 +192,12 @@ describe("whole-orb loops", () => {
     )!;
     expect(l.counts).toBeNull();
     expect(l.gain).toBeNull();
+  });
+  test("product < 1 never pays", () => {
+    const l = find(dc(9, 1 / 10), "divine", "chaos", "divine")!;
+    expect(l.counts).toBeNull();
+    expect(l.wholePct).toBeNull();
+    expect(l.postedCounts).toBeNull();
   });
   test("postedCounts", () => {
     const f = (o: Record<string, Partial<Capture>>) =>
