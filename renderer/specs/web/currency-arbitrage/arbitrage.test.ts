@@ -3,6 +3,7 @@ import {
   bestPaths,
   findLoops,
   quickReference,
+  wholeChain,
 } from "@/web/currency-arbitrage/arbitrage";
 import type {
   Capture,
@@ -94,13 +95,6 @@ describe("findLoops", () => {
     ).toBe(false);
     expect(bestPaths(b, "divine", "exalted", 1).direct).toBeNull();
   });
-  test("stockLimit", () => {
-    const b = mk({ "divine>fracturing": { stock: 2 } });
-    expect(find(b, "divine", "fracturing", "divine")!.stockLimit).toBeCloseTo(
-      5.2,
-      6,
-    );
-  });
   test("postedProfitPct", () => {
     const b = mk({ "divine>fracturing": { postedRate: 1 / 2.59 } });
     expect(
@@ -117,13 +111,121 @@ describe("findLoops", () => {
   });
 });
 
-test("bestPaths", () => {
-  const r = bestPaths(mk(), "divine", "exalted", 1);
-  expect(r.direct).toBeCloseTo(298, 6);
-  expect(r.twoStep!.via).toEqual(["chaos"]);
-  expect(r.twoStep!.amount).toBeCloseTo(302.031, 6);
-  expect(r.threeStep!.via).toEqual(["fracturing", "chaos"]);
-  expect(r.threeStep!.amount).toBeCloseTo(296.711538461538, 6);
+function mini(
+  over: Record<string, Partial<Capture>>,
+  rates: Record<string, number>,
+): RateBook {
+  const book: RateBook = {};
+  for (const [k, rate] of Object.entries(rates)) {
+    const [from, to] = k.split(">") as [CurrencyId, CurrencyId];
+    book[k as RateKey] = {
+      from,
+      to,
+      rate,
+      postedRate: null,
+      stock: 1e9,
+      capturedAt: 0,
+      ...over[k],
+    };
+  }
+  return book;
+}
+const dc = (
+  r: number,
+  c: number,
+  over: Record<string, Partial<Capture>> = {},
+) => mini(over, { "divine>chaos": r, "chaos>divine": c });
+
+describe("wholeChain", () => {
+  test("floors every step", () => {
+    expect(wholeChain(dc(24.88, 1), ["divine", "chaos"], 1)).toEqual([1, 24]);
+  });
+  test("float epsilon", () => {
+    expect(wholeChain(dc(1.15, 1), ["divine", "chaos"], 100)).toEqual([
+      100, 115,
+    ]);
+  });
+  test("start below 1", () => {
+    expect(wholeChain(dc(2, 1), ["divine", "chaos"], 0)).toBeNull();
+  });
+});
+
+describe("whole-orb loops", () => {
+  const book = dc(10.5, 1 / 10);
+  test("smallest paying start", () => {
+    const l = find(book, "divine", "chaos", "divine")!;
+    expect(l.counts).toEqual([20, 210, 21]);
+    expect(l.gain).toBe(1);
+    expect(l.wholePct).toBe(5);
+    expect(l.rotation).toEqual(["divine", "chaos", "divine"]);
+  });
+  test("rotation choice", () => {
+    const l = find(dc(0.27, 3.9), "divine", "chaos", "divine")!;
+    expect(l.rotation).toEqual(["chaos", "divine", "chaos"]);
+    expect(l.counts).toEqual([20, 78, 21]);
+    expect(l.path).toEqual(["divine", "chaos", "divine"]);
+  });
+  test("tie keeps canonical rotation", () => {
+    const l = find(dc(25.5, 1 / 25), "divine", "chaos", "divine")!;
+    expect(l.rotation).toEqual(l.path);
+    expect(l.counts).toEqual([50, 1275, 51]);
+  });
+  test("stock cap", () => {
+    const l = find(
+      // both legs capped: the chaos-start rotation would otherwise still pay
+      dc(10.5, 1 / 10, {
+        "divine>chaos": { stock: 100 },
+        "chaos>divine": { stock: 1 },
+      }),
+      "divine",
+      "chaos",
+      "divine",
+    )!;
+    expect(l.counts).toBeNull();
+    expect(l.gain).toBeNull();
+  });
+  test("postedCounts", () => {
+    const f = (o: Record<string, Partial<Capture>>) =>
+      find(dc(10.5, 1 / 10, o), "divine", "chaos", "divine")!;
+    expect(f({ "chaos>divine": { postedRate: 1 / 9.9 } }).postedCounts).toEqual(
+      [20, 210, 21],
+    );
+    expect(
+      f({
+        "chaos>divine": { postedRate: 1 / 9.9 },
+        "divine>chaos": { postedRate: 11 },
+      }).postedCounts,
+    ).toEqual([20, 220, 22]);
+    expect(f({}).postedCounts).toBeNull();
+  });
+});
+
+describe("bestPaths", () => {
+  test("amount 1", () => {
+    const r = bestPaths(mk(), "divine", "exalted", 1);
+    expect(r.direct).toEqual([1, 298]);
+    expect(r.twoStep).toEqual({ via: ["chaos"], counts: [1, 27, 299] });
+    expect(r.threeStep).toEqual({
+      via: ["annul", "chaos"],
+      counts: [1, 2, 19, 210],
+    });
+  });
+  test("amount 10", () => {
+    const r = bestPaths(mk(), "divine", "exalted", 10);
+    expect(r.direct).toEqual([10, 2980]);
+    expect(r.twoStep!.counts).toEqual([10, 272, 3019]);
+    expect(r.threeStep!.counts).toEqual([10, 26, 254, 2819]);
+  });
+  test("fractional amount floors; below 1 is null", () => {
+    expect(bestPaths(mk(), "divine", "exalted", 2.7)).toEqual(
+      bestPaths(mk(), "divine", "exalted", 2),
+    );
+    expect(bestPaths(mk(), "divine", "exalted", 0)).toEqual({
+      direct: null,
+      twoStep: null,
+      threeStep: null,
+    });
+  });
 });
 
 test("quickReference", () => {
