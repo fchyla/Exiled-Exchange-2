@@ -26,7 +26,7 @@ export interface ShortcutAction {
       }
     | {
         type: "ocr-text";
-        target: "heist-gems";
+        target: "heist-gems" | "currency-exchange";
       }
     | {
         type: "trigger-event";
