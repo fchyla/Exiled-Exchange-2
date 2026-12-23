@@ -70,7 +70,7 @@
     - `path` stays `["divine","chaos","divine"]`.
   - **Tie:** with `divine>chaos` 25.5 and `chaos>divine` 1/25, both rotations pay at start 50 with +1. Expect `rotation` equal to `path`, and `counts` `[50, 1275, 51]`.
   - **Stock cap:** as in "smallest paying start", but `divine>chaos` stock 100 → `counts` null and `gain` null.
-  - **Posted:** as in "smallest paying start", but `chaos>divine.postedRate` = 1/9.9 → `postedCounts` `[20, 210, 21]`. (⌊210/9.9⌋ = 21, which shows the posted leg isn't always better.) Then set `divine>chaos.postedRate` = 10.6 → `postedCounts` `[20, 212, 21]`. A loop with no posted legs → null.
+  - **Posted:** as in "smallest paying start", but `chaos>divine.postedRate` = 1/9.9 → `postedCounts` `[20, 210, 21]`. (⌊210/9.9⌋ = 21, which shows the posted leg isn't always better.) Then also set `divine>chaos.postedRate` = 11. Now the best single posted leg is the first, `[20, 220, 22]`, which beats `[20, 210, 21]`. A loop with no posted legs → null.
   - **`bestPaths` on the sheet `mk()`:**
     - amount 1: `direct` `[1, 298]`; `twoStep` `{ via: ["chaos"], counts: [1, 27, 299] }`; `threeStep` `{ via: ["annul","chaos"], counts: [1, 2, 19, 210] }`.
     - amount 10: `direct` `[10, 2980]`; `twoStep.counts` `[10, 272, 3019]`; `threeStep.counts` `[10, 26, 254, 2819]`.
