@@ -193,6 +193,18 @@ describe("whole-orb loops", () => {
     expect(l.counts).toBeNull();
     expect(l.gain).toBeNull();
   });
+  test("posted leg is not capped by the top row's stock", () => {
+    const l = find(
+      dc(10.5, 1 / 10, {
+        "divine>chaos": { stock: 210, postedRate: 11 },
+      }),
+      "divine",
+      "chaos",
+      "divine",
+    )!;
+    expect(l.counts).toEqual([20, 210, 21]);
+    expect(l.postedCounts).toEqual([20, 220, 22]);
+  });
   test("product < 1 never pays", () => {
     const l = find(dc(9, 1 / 10), "divine", "chaos", "divine")!;
     expect(l.counts).toBeNull();

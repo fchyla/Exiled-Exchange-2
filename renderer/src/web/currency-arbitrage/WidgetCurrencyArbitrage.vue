@@ -54,7 +54,7 @@
             </td>
           </template>
           <td v-else colspan="3" class="text-right">
-            needs more stock than the top row has
+            doesn't pay in whole orbs within the top row's stock
           </td>
           <td class="text-right">{{ age(l.oldestAt) }}</td>
         </tr>
@@ -216,9 +216,12 @@ onUnmounted(() => clearInterval(timer));
 const stale = (at: number) =>
   isStale(at, now.value, Number(props.config.staleMinutes) || 5);
 
+const found = computed(() =>
+  findLoops(props.config.rates).filter((l) => l.profitPct > 0),
+);
+
 const loops = computed(() =>
-  findLoops(props.config.rates)
-    .filter((l) => l.profitPct > 0)
+  found.value
     .map((l) => ({ ...l, stale: stale(l.oldestAt) }))
     .sort(
       (a, b) =>

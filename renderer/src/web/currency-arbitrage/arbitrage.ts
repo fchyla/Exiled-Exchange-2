@@ -37,6 +37,7 @@ export function wholeChain(
   book: RateBook,
   nodes: CurrencyId[],
   start: number,
+  uncappedLeg = -1,
 ): number[] | null {
   if (!(start >= 1)) return null;
   const counts = [start];
@@ -44,7 +45,7 @@ export function wholeChain(
     const c = leg(book, nodes[i], nodes[i + 1]);
     if (!c) return null;
     const got = Math.floor(counts[i] * c.rate + 1e-9);
-    if (got > c.stock) return null;
+    if (i !== uncappedLeg && got > c.stock) return null;
     counts.push(got);
   }
   return counts;
@@ -73,7 +74,8 @@ function postedChain(
       ...book,
       [`${rot[i]}>${rot[i + 1]}`]: { ...c, rate: c.postedRate },
     };
-    const r = wholeChain(alt, rot, start);
+    // posted order is filled by other players: no top-row stock cap on that leg
+    const r = wholeChain(alt, rot, start, i);
     if (r && (!best || r[r.length - 1] > best[best.length - 1])) best = r;
   }
   return best;
