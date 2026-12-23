@@ -376,6 +376,7 @@
     "chat_cmd_send": "press Enter",
     "no_key": "Not Set",
     "clear_hotkey": "You can clear hotkey by pressing Backspace",
+    "hotkey_conflict": "Hotkey used by more than one action, none of them will work: {0}",
     "overlay": "Overlay",
     "stash_scroll": "Stash tab scrolling",
     "delve_grid": "Grid for Delve Chart",

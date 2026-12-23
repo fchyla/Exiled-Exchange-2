@@ -731,11 +731,21 @@ function upgradeConfig(_config: Config): Config {
   return config as unknown as Config;
 }
 
-function getConfigForHost(): HostConfig {
+// Shortcuts the host would drop because several actions share them
+export function conflictingHotkeys(config: Config): string[] {
+  const seen = new Set<string>();
+  const dupes = new Set<string>();
+  for (const { shortcut } of getConfigForHost(config).shortcuts) {
+    if (seen.has(shortcut)) dupes.add(shortcut);
+    seen.add(shortcut);
+  }
+  return [...dupes];
+}
+
+function getConfigForHost(config: Config = AppConfig()): HostConfig {
   const actions: ShortcutAction[] = [];
 
-  const config = AppConfig();
-  const priceCheck = AppConfig("price-check") as widget.PriceCheckWidget;
+  const priceCheck = config.widgets.find((w) => w.wmType === "price-check") as widget.PriceCheckWidget;
   if (priceCheck.hotkey) {
     actions.push({
       shortcut: `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
@@ -753,7 +763,7 @@ function getConfigForHost(): HostConfig {
     shortcut: config.overlayKey,
     action: { type: "toggle-overlay" },
   });
-  const itemCheck = AppConfig("item-check") as ItemCheckWidget;
+  const itemCheck = config.widgets.find((w) => w.wmType === "item-check") as ItemCheckWidget;
   if (itemCheck.wikiKey) {
     actions.push({
       shortcut: itemCheck.wikiKey,
@@ -796,7 +806,7 @@ function getConfigForHost(): HostConfig {
       action: { type: "copy-item", target: "item-check", focusOverlay: true },
     });
   }
-  const library = AppConfig("library") as LibraryWidget;
+  const library = config.widgets.find((w) => w.wmType === "library") as LibraryWidget;
   if (library.logItemKey) {
     actions.push({
       shortcut: library.logItemKey,
@@ -805,7 +815,7 @@ function getConfigForHost(): HostConfig {
     });
   }
 
-  const delveGrid = AppConfig("delve-grid") as widget.DelveGridWidget;
+  const delveGrid = config.widgets.find((w) => w.wmType === "delve-grid") as widget.DelveGridWidget;
   if (delveGrid.toggleKey) {
     actions.push({
       shortcut: delveGrid.toggleKey,
