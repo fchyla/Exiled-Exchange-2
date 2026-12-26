@@ -70,10 +70,18 @@ selected league, with the listing type from the price-check settings
 **Range:** minimum, maximum, and exalted or divine. All required, minimum above
 0 and below maximum. Remembered per type.
 
-**Currency:** a tablet worth half a divine is listed in exalted, so filtering on
-one listing currency would lose most of the cheap sample. Query in exalted
-equivalents and convert divine with the app's poe.ninja rate. If the user picks
-divine and no rate is loaded, refuse to scan and say why.
+**Currency:** reuse the price check's conversion, `usePoeninja()` in
+`renderer/src/web/background/Prices.ts`. Write no new rate code.
+
+- A tablet worth half a divine is listed in exalted, so filtering on one listing
+  currency would lose most of the cheap sample. Query in exalted equivalents,
+  converting a divine range with `xchgRate`.
+- `xchgRate` is the user's core currency per divine, which can be chaos. In that
+  case get exalted per divine from the price of an Exalted Orb
+  (`findPriceByQuery`), not from `xchgRate`.
+- Convert each fetched listing's price with the same data and drop listings that
+  fall outside their sample's range, or whose currency has no known price.
+- If the user picks divine and no rate is loaded, refuse to scan and say why.
 
 **Bands:** results come back cheapest first, so one search over a wide range
 would sample only its bottom. Split by equal price ratios:
@@ -189,7 +197,10 @@ These are assumptions, and the first plan task must confirm them:
    listings priced in other currencies.
 2. Fetched tablets carry a stat id for each explicit modifier.
 
-If 1 is false, stop and return to the user: the cheap sample needs rethinking.
+If 1 is false, search each band twice, once for listings in exalted and once for
+listings in divine, with the range converted for each. Split the band's listings
+between them in proportion to their match totals. That is at most 12 searches
+instead of 6; fetches stay about the same.
 If 2 is false, identify modifiers by text with numbers replaced by `#`.
 
 In game, confirm that a generated string highlights the right tablets. The
