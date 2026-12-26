@@ -17,6 +17,13 @@ Find profitable currency loops from the in-game Currency Exchange.
 - Bad reads are rejected and shown.
 - Capture verified on Linux (X11). Needs OCR data installed, see `docs/ocr-guide.md`.
 
+### Modifier scan
+See which modifiers make tablets expensive right now, and find them in your stash.
+- Open **Modifier scan** from the widget menu, pick a tablet type and a price range, and press **Scan**. It samples up to 80 tablets from your range and 80 cheap ones, and lists the 10 modifiers that set the expensive ones apart.
+- Shows which modifiers appear together, and how each one changed since an earlier scan of the same range.
+- Builds an in-game search string (up to 250 characters): one must-have modifier plus any of several others. **Save** adds it to a "Modifier scan" stash search, where you can give it a hotkey.
+- Percentages are estimates from asking prices, not sales. One scan per minute, and price checks keep working while it runs.
+
 ### Fixes
 - Map/Jewel check no longer shows a false red **Outdated** tag on selected mods whose wording is shared by several stats (e.g. *increased maximum Energy Shield*).
 
