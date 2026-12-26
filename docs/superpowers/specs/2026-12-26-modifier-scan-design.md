@@ -209,19 +209,22 @@ controls live in the widget.
 - Modifier text must be in the game client's language, because the search string
   is matched against the client's text.
 
-## Check against the live trade site first
+## What the live trade site does (checked 2026-12-26)
 
-These are assumptions, and the first plan task must confirm them:
-
-1. A price filter with no currency option means exalted equivalent, and includes
-   listings priced in other currencies.
-2. Fetched tablets carry a stat id for each explicit modifier.
-
-If 1 is false, search each band twice, once for listings in exalted and once for
-listings in divine, with the range converted for each. Split the band's listings
-between them in proportion to their match totals. That is at most 12 searches
-instead of 6; fetches stay about the same.
-If 2 is false, identify modifiers by text with numbers replaced by `#`.
+1. A price filter with no currency option works in exalted equivalents: one
+   search returned chaos and exalted listings together, sorted by value. No
+   per-currency searches are needed. No divine listing was in the 10 fetched.
+2. Every explicit modifier has a stat id, in `explicitMods[].hash`, written as
+   `stat.explicit.stat_1640965354`.
+3. A decimal price is accepted.
+4. Limits (requests:seconds): search 5:10, 15:60, 30:300, 600:21600; fetch 12:4,
+   16:12, 50:300, 1000:21600. About three scans fit in five minutes.
+5. A search returns at most 50 ids, not 100. With thousands of matches they all
+   sit near the band's lowest price. So the bands act as price points: for 1 to
+   20 divine, about 1, 2.1, 4.5 and 9.5 divine.
+6. The site's currency rates differ from poe.ninja's (about 10% for chaos). The
+   check on converted prices therefore allows 15% beyond a sample's range. The
+   gap between cheap and expensive is a factor of 2, so they cannot mix.
 
 In game, confirm that a generated string highlights the right tablets. The
 search syntax and the 250 limit come from community guides.
