@@ -3,6 +3,8 @@ import type { RankedMod, ScanResult } from "./types";
 export const MAX_SEARCH_LENGTH = 250;
 const MIN_FRAGMENT = 5;
 const MIN_PAIRS = 3;
+/** Below this a modifier is nearly as common on cheap tablets */
+const MIN_SCORE = 1.5;
 const MAX_ANY = 5;
 
 /** Modifier ids */
@@ -66,11 +68,13 @@ export function suggestAny(
   pairs: ScanResult["pairs"],
 ): string[] {
   if (must == null) return [];
-  return Object.entries(pairs[must] ?? {})
-    .filter(([id, n]) => n >= MIN_PAIRS && ranked.some((r) => r.id === id))
-    .sort((a, b) => b[1] - a[1])
+  return ranked
+    .filter(
+      ({ id, score }) =>
+        score >= MIN_SCORE && (pairs[must]?.[id] ?? 0) >= MIN_PAIRS,
+    )
     .slice(0, MAX_ANY)
-    .map(([id]) => id);
+    .map(({ id }) => id);
 }
 
 export function suggestSelection(

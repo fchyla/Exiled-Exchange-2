@@ -93,7 +93,7 @@
         <div v-if="!rows.length" class="text-gray-400">
           No modifier stands out in this price range.
         </div>
-        <table v-else>
+        <table v-else class="[&_td]:px-1 [&_th]:px-1">
           <tr class="text-gray-400">
             <th>must</th>
             <th>any</th>

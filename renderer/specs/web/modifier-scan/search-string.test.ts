@@ -22,7 +22,7 @@ const ranked = (...ids: string[]): RankedMod[] =>
     text: id,
     expensiveShare: 0.5,
     cheapShare: 0,
-    score: 1,
+    score: 2,
   }));
 
 describe("findFragment", () => {
@@ -77,13 +77,19 @@ describe("buildSearch", () => {
 describe("suggestions", () => {
   const pairs = { m: { a: 3, b: 9, c: 2, d: 4, e: 5, f: 6, g: 7 } };
 
-  test("partners seen at least 3 times, most frequent first, at most 5", () => {
+  test("partners seen at least 3 times, best ranked first, at most 5", () => {
     const all = ranked("m", "a", "b", "c", "d", "e", "f", "g");
-    expect(suggestAny("m", all, pairs)).toEqual(["b", "g", "f", "e", "d"]);
+    expect(suggestAny("m", all, pairs)).toEqual(["a", "b", "d", "e", "f"]);
+  });
+
+  test("skips partners that are nearly as common on cheap tablets", () => {
+    const all = ranked("m", "a", "b");
+    all[2].score = 1.2;
+    expect(suggestAny("m", all, pairs)).toEqual(["a"]);
   });
 
   test("ignores partners outside the ranked list", () => {
-    expect(suggestAny("m", ranked("m", "a", "d"), pairs)).toEqual(["d", "a"]);
+    expect(suggestAny("m", ranked("m", "a", "d"), pairs)).toEqual(["a", "d"]);
   });
 
   test("no must-have gives no any-of", () => {

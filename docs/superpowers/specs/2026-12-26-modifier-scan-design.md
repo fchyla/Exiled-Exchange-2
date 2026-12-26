@@ -166,8 +166,10 @@ must-have group and the any-of group are each optional.
   piece must be in all of them. If no such piece exists, use the longest
   letters-and-spaces run and accept false matches.
 - **Suggestion:** must-have is the top-ranked modifier. Any-of is up to 5 others
-  from the top 10 that appear with it on at least 3 expensive tablets, most
-  frequent first. Changing the must-have recomputes any-of; the user can then
+  from the top 10, best ranked first, that appear with it on at least 3 expensive
+  tablets and have a score of at least 1.5. (Changed after the first live scan:
+  ordering by how often they appear together suggested modifiers that are common
+  at every price.) Changing the must-have recomputes any-of; the user can then
   tick and untick.
 - **Limit:** show the length. Over 250 characters, disable Save and say so.
 - **Save:** goes to a Stash Search widget called "Modifier scan", created on the
