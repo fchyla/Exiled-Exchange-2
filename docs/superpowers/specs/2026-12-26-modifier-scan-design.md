@@ -74,11 +74,10 @@ selected league, with the listing type from the price-check settings
 `renderer/src/web/background/Prices.ts`. Write no new rate code.
 
 - A tablet worth half a divine is listed in exalted, so filtering on one listing
-  currency would lose most of the cheap sample. Query in exalted equivalents,
-  converting a divine range with `xchgRate`.
-- `xchgRate` is the user's core currency per divine, which can be chaos. In that
-  case get exalted per divine from the price of an Exalted Orb
-  (`findPriceByQuery`), not from `xchgRate`.
+  currency would lose most of the cheap sample. Query in exalted equivalents.
+- `findPriceByQuery` gives prices in divines, so exalted per divine is 1 divided
+  by the price of an Exalted Orb. This works whichever core currency the user
+  has set, unlike `xchgRate`.
 - Convert each fetched listing's price with the same data and drop listings that
   fall outside their sample's range, or whose currency has no known price.
 - If the user picks divine and no rate is loaded, refuse to scan and say why.
