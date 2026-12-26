@@ -747,9 +747,7 @@ export function conflictingHotkeys(config: Config): string[] {
 function getConfigForHost(config: Config = AppConfig()): HostConfig {
   const actions: ShortcutAction[] = [];
 
-  const priceCheck = config.widgets.find(
-    (w) => w.wmType === "price-check",
-  ) as widget.PriceCheckWidget;
+  const priceCheck = config.widgets.find((w) => w.wmType === "price-check") as widget.PriceCheckWidget;
   if (priceCheck.hotkey) {
     actions.push({
       shortcut: `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
@@ -767,9 +765,7 @@ function getConfigForHost(config: Config = AppConfig()): HostConfig {
     shortcut: config.overlayKey,
     action: { type: "toggle-overlay" },
   });
-  const itemCheck = config.widgets.find(
-    (w) => w.wmType === "item-check",
-  ) as ItemCheckWidget;
+  const itemCheck = config.widgets.find((w) => w.wmType === "item-check") as ItemCheckWidget;
   if (itemCheck.wikiKey) {
     actions.push({
       shortcut: itemCheck.wikiKey,
@@ -812,9 +808,7 @@ function getConfigForHost(config: Config = AppConfig()): HostConfig {
       action: { type: "copy-item", target: "item-check", focusOverlay: true },
     });
   }
-  const library = config.widgets.find(
-    (w) => w.wmType === "library",
-  ) as LibraryWidget;
+  const library = config.widgets.find((w) => w.wmType === "library") as LibraryWidget;
   if (library.logItemKey) {
     actions.push({
       shortcut: library.logItemKey,
@@ -823,9 +817,7 @@ function getConfigForHost(config: Config = AppConfig()): HostConfig {
     });
   }
 
-  const delveGrid = config.widgets.find(
-    (w) => w.wmType === "delve-grid",
-  ) as widget.DelveGridWidget;
+  const delveGrid = config.widgets.find((w) => w.wmType === "delve-grid") as widget.DelveGridWidget;
   if (delveGrid.toggleKey) {
     actions.push({
       shortcut: delveGrid.toggleKey,
