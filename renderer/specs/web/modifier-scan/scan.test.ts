@@ -200,6 +200,19 @@ describe("runScan", () => {
     expect(Host.proxy).not.toHaveBeenCalled();
   });
 
+  test("an exalted range also needs rates, to value divine listings", async () => {
+    mockTrade();
+    await expect(
+      runScan(
+        options({
+          range: { min: 100, max: 3000, currency: "exalted" },
+          price: () => undefined,
+        }),
+      ),
+    ).rejects.toThrow(/rate/);
+    expect(Host.proxy).not.toHaveBeenCalled();
+  });
+
   test("an empty expensive sample throws an error naming it", async () => {
     mockTrade(undefined, 0);
     await expect(runScan(options())).rejects.toThrow(/price range/);

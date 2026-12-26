@@ -98,6 +98,21 @@ export function rankMods(
     .slice(0, TOP);
 }
 
+/** The ranking, plus selected modifiers it leaves out: they are in the string. */
+export function displayRows(
+  result: ScanResult,
+  sort: "score" | "common",
+  selected: string[],
+): RankedMod[] {
+  const shown = rankMods(result, sort);
+  const other = rankMods(result, sort === "score" ? "common" : "score");
+  return shown.concat(
+    other.filter(
+      ({ id }) => selected.includes(id) && !shown.some((r) => r.id === id),
+    ),
+  );
+}
+
 export function findComparison(
   current: ScanSummary,
   saved: ScanSummary[],

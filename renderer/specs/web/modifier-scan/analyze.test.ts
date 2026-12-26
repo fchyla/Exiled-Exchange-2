@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   dedupe,
+  displayRows,
   findComparison,
   pickEvenly,
   priceBands,
@@ -140,6 +141,24 @@ describe("rankMods", () => {
   test("an empty sample does not produce NaN", () => {
     const r = { ...result({}), expensiveSize: 0, cheapSize: 0 };
     expect(rankMods(r, "score")).toEqual([]);
+  });
+});
+
+describe("displayRows", () => {
+  // a is over-represented; c is common everywhere, so only "common" lists it
+  const counts: ScanResult["counts"] = { a: [5, 0], c: [40, 40] };
+  for (let i = 0; i < 10; i++) counts[`m${i}`] = [20, 5];
+  const ids = (sort: "score" | "common", selected: string[]) =>
+    displayRows(result(counts), sort, selected).map((r) => r.id);
+
+  test("adds selected modifiers the current sort leaves out", () => {
+    expect(ids("score", ["c"])).toContain("c");
+    expect(ids("common", ["a"])).toContain("a");
+  });
+
+  test("adds nothing else, and no duplicates", () => {
+    expect(ids("score", [])).toHaveLength(10);
+    expect(ids("common", ["c"]).filter((id) => id === "c")).toHaveLength(1);
   });
 });
 

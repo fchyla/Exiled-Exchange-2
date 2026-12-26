@@ -54,12 +54,18 @@ export function findFragment(
   }
   if (best) return best.text;
 
-  // not unique: accept false matches, but never miss the modifier
-  const shared = runs.filter((run) => own.every((t) => t.includes(run)));
-  return (shared.length ? shared : runs).reduce(
-    (a, b) => (b.length > a.length ? b : a),
-    "",
-  );
+  // not unique: accept false matches, but stay in every wording seen
+  let longest = "";
+  for (const run of runs) {
+    for (const { index } of run.matchAll(/[^ ]+/g)) {
+      for (let end = index + 1; end <= run.length; end++) {
+        const text = run.slice(index, end);
+        if (!own.every((t) => t.includes(text))) break;
+        if (text.length > longest.length) longest = text;
+      }
+    }
+  }
+  return longest.trim();
 }
 
 export function suggestAny(

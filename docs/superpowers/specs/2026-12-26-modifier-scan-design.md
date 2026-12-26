@@ -80,7 +80,8 @@ selected league, with the listing type from the price-check settings
   has set, unlike `xchgRate`.
 - Convert each fetched listing's price with the same data and drop listings that
   fall outside their sample's range, or whose currency has no known price.
-- If the user picks divine and no rate is loaded, refuse to scan and say why.
+- If no rates are loaded, refuse to scan and say why, also for an exalted range:
+  divine and chaos listings could not be valued. Private leagues have no rates.
 
 **Bands:** results come back cheapest first, so one search over a wide range
 would sample only its bottom. Split by equal price ratios:

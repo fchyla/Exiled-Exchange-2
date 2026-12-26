@@ -149,11 +149,14 @@ function searchBody(opts: ScanOptions, [min, max]: [number, number]) {
 
 export async function runScan(opts: ScanOptions): Promise<ScanResult> {
   const { range, price, signal } = opts;
-  const min = toExalted(range.min, range.currency, price);
-  const max = toExalted(range.max, range.currency, price);
-  if (min === undefined || max === undefined) {
-    throw new Error("The divine rate is not loaded yet. Try exalted instead.");
+  // without rates, divine and chaos listings would silently go missing
+  if (!price("divine") || !price("exalted")) {
+    throw new Error(
+      "Currency rates are not loaded. Try again in a moment. Private leagues have no rates.",
+    );
   }
+  const min = toExalted(range.min, range.currency, price)!;
+  const max = toExalted(range.max, range.currency, price)!;
   if (!(min > 0 && min < max)) throw new Error("Invalid price range");
 
   const budget = new RequestBudget();

@@ -54,6 +54,22 @@ describe("findFragment", () => {
   });
 });
 
+test("the fallback fragment is in every wording", () => {
+  const t = {
+    a: [
+      "# extra packs of Monsters around Vaal Beacons in Map",
+      "# extra pack of Monsters around Vaal Beacons in Map",
+    ],
+    b: [
+      "#% chance for an extra packs of Monsters around Vaal Beacons in Map",
+      "#% chance for an extra pack of Monsters around Vaal Beacons in Map",
+    ],
+  };
+  const fragment = findFragment("a", t, "Temple Tablet");
+  expect(fragment).toBe("of monsters around vaal beacons in map");
+  for (const text of t.a) expect(text.toLowerCase()).toContain(fragment);
+});
+
 describe("buildSearch", () => {
   test("combines must-have and any-of", () => {
     expect(buildSearch(TYPE, { must: "remnant", any: ["runic"] }, texts)).toBe(

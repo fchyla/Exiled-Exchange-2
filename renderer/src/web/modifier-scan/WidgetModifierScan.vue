@@ -184,7 +184,7 @@ import type {
 } from "@/web/overlay/interfaces";
 import Widget from "@/web/overlay/Widget.vue";
 import { getCurrencyDetailsId } from "@/web/price-check/trends/getDetailsId";
-import { findComparison, rankMods, shareChange } from "./analyze";
+import { displayRows, findComparison, rankMods, shareChange } from "./analyze";
 import { scanGate } from "./limits";
 import { runScan } from "./scan";
 import {
@@ -275,15 +275,9 @@ const ranked = computed(() =>
   result.value ? rankMods(result.value, "score") : [],
 );
 const rows = computed(() => {
-  if (sort.value === "score" || !result.value) return ranked.value;
-  const common = rankMods(result.value, "common");
-  // keep selected modifiers visible, they are part of the string
+  if (!result.value) return [];
   const { must, any } = selection.value;
-  const hidden = ranked.value.filter(
-    ({ id }) =>
-      (id === must || any.includes(id)) && !common.some((r) => r.id === id),
-  );
-  return [...common, ...hidden];
+  return displayRows(result.value, sort.value, must ? [must, ...any] : any);
 });
 
 // keyed by scan, so that saving the settings does not reset the ticks
