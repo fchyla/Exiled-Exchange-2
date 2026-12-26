@@ -1,7 +1,7 @@
 # Modifier scan: design
 
 Date: 2026-12-26
-Status: draft, awaiting approval
+Status: approved 2026-12-26, with the rate limit requirement added
 
 ## Intent
 
@@ -111,12 +111,33 @@ and no ranking.
 
 ## Rate limits
 
-`requestTradeResultList` throws instead of waiting when the limiter is busy, so
-the scan needs its own request loop. It shares `RATE_LIMIT_RULES` and
-`adjustRateLimits` with the price check. It sends one request at a time, and
-only when at least half of each limiter's slots are free, which leaves room for
-price checks. The widget shows progress and a Cancel button. On an error or
-cancel, drop the partial scan and keep the previous result on screen.
+The user requires a rate limit on this feature, accepts waiting 10 to 20 seconds
+for a result, and will not scan often.
+
+**Trade site limits.** `requestTradeResultList` throws instead of waiting when
+the limiter is busy, so the scan needs its own request loop. It shares
+`RATE_LIMIT_RULES` and calls `adjustRateLimits` on every response, as the price
+check does. Requests go out one at a time. Before each one, wait until every
+limiter for that endpoint has more free slots than the reserve, or is completely
+free (the starting limiter has a single slot). The reserve is 1 search and 2
+fetches, which is what one price check needs at first.
+
+**The feature's own limits:**
+
+- One scan at a time. Scan is disabled while one runs.
+- 60 seconds between scan starts, across all types, with a countdown on the
+  button. A cancelled or failed scan counts too.
+- At most 12 searches and 20 fetches per scan, enforced in the request loop.
+- On HTTP 429, stop the scan, do not retry, and keep Scan disabled for the
+  `Retry-After` time or 60 seconds, whichever is longer.
+
+**Time.** 10 to 20 seconds is the target, not a guarantee: the trade site sets
+the limits and recent price checks use the same allowance. Never exceed a limit
+to meet it. The first live scan measures the real time. If it is regularly over
+20 seconds, reduce the sample size before touching the reserve.
+
+The widget shows progress and a Cancel button. On an error or cancel, drop the
+partial scan and keep the previous result on screen.
 
 ## Saved scans
 
@@ -209,8 +230,8 @@ search syntax and the 250 limit come from community guides.
 ## Tests
 
 Unit tests in `renderer/specs/web/modifier-scan/` for bands, seller
-de-duplication, counting and ranking, scan comparison, fragments, and string
-building including the 250 limit. Network code is checked by a real scan.
+de-duplication, counting and ranking, scan comparison, fragments, string
+building including the 250 limit, and the feature's own rate limits. Network code is checked by a real scan.
 
 ## Left to the builder
 
