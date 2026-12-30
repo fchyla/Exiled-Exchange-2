@@ -151,6 +151,7 @@ import SettingsItemSearch from "../item-search/settings-item-search.vue";
 import SettingsLeveling from "../leveling/settings-leveling.vue";
 import SettingsLibrary from "../library/settings-library.vue";
 import SettingsCurrencyArbitrage from "../currency-arbitrage/settings-currency-arbitrage.vue";
+import SettingsCounter from "../counter/settings-counter.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
 
 function shuffle<T>(array: T[]): T[] {
@@ -365,6 +366,8 @@ function menuByType(type?: string) {
       return [[SettingsLibrary]];
     case "currency-arbitrage":
       return [[SettingsCurrencyArbitrage]];
+    case "counter":
+      return [[SettingsCounter]];
     default:
       return [
         [SettingsHotkeys, SettingsChat],

@@ -714,16 +714,26 @@ function upgradeConfig(_config: Config): Config {
   }
 
   if (config.configVersion < 38) {
+    // NOTE: v0.16.8? || poe1.0.0 (pre-release)
     const itemCheck = config.widgets.find(
-      (w) => w.wmType === "item-check",
-    ) as ItemCheckWidget;
-    itemCheck.jewels = { profile: 1, showNewStats: false, selectedStats: [] };
+      (w) => w.wmType === "price-check",
+    ) as widget.PriceCheckWidget;
+    itemCheck.bulkApi = false;
+    itemCheck.bulkApiHintShow = 10;
 
     config.configVersion = 38;
   }
 
-  // ponytail: fork-only widget, ensured on every load instead of a
+  // ponytail: fork-only fields and widgets, ensured on every load instead of a
   // configVersion bump so upstream migrations keep merging cleanly
+  const itemCheck = config.widgets.find(
+    (w) => w.wmType === "item-check",
+  ) as ItemCheckWidget;
+  itemCheck.jewels ??= { profile: 1, showNewStats: false, selectedStats: [] };
+  // Fork builds up to 1.0.104 used configVersion 38 for `jewels`, so those
+  // configs skip upstream's own 38 migration above
+  priceCheck.bulkApi ??= false;
+  priceCheck.bulkApiHintShow ??= 10;
   ensureArbitrageWidget(config.widgets as widget.Widget[]);
 
   /* eslint-enable */
