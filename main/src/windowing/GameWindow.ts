@@ -8,6 +8,7 @@ export interface GameWindow {
 export class GameWindow extends EventEmitter {
   private _isActive = false;
   private _isTracking = false;
+  windowTitle = "";
 
   get bounds() {
     return OverlayController.targetBounds;
@@ -38,6 +39,7 @@ export class GameWindow extends EventEmitter {
       OverlayController.events.on("blur", () => {
         this.isActive = false;
       });
+      this.windowTitle = title;
       OverlayController.attachByTitle(window, title, {
         hasTitleBarOnMac: true,
       });

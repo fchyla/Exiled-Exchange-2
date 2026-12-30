@@ -43,8 +43,8 @@ jobs:
       run: |
         if gh release view "$TAG" >/dev/null 2>&1; then
           gh release upload "$TAG" main/dist/*.AppImage main/dist/latest-linux.yml --clobber
+          gh release edit "$TAG" --notes-file RELEASE_NOTES.md
         else
           gh release create "$TAG" main/dist/*.AppImage main/dist/latest-linux.yml \
-            --target "$GITHUB_SHA" --title "$TAG" \
-            --notes "Fork build of upstream ${TAG%%-*} from ${GITHUB_SHA::7}."
+            --target "$GITHUB_SHA" --title "$TAG" --notes-file RELEASE_NOTES.md
         fi

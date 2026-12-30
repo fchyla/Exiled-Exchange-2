@@ -1,0 +1,200 @@
+[
+  {
+    "id": "listing1",
+    "listing": {
+      "price": {
+        "type": "~b/o",
+        "amount": 340,
+        "currency": "exalted"
+      },
+      "account": {
+        "name": "seller1"
+      }
+    },
+    "item": {
+      "typeLine": "Collector's Expedition Tablet of Verisium",
+      "baseType": "Expedition Tablet",
+      "rarity": "Magic",
+      "identified": true,
+      "implicitMods": [
+        {
+          "description": "Adds a [ContainsExpedition|Kalguuran Expedition] to a Map \n10 uses remaining",
+          "domain": "implicit",
+          "hash": "stat.implicit.stat_1714888636",
+          "mods": [
+            {
+              "magnitudes": [
+                {
+                  "min": "10",
+                  "max": "10"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "explicitMods": [
+        {
+          "description": "Monsters from [ContainsExpedition2|Verisium Remnants] drop 24% increased Verisium",
+          "domain": "explicit",
+          "hash": "stat.explicit.stat_3520418269",
+          "mods": [
+            {
+              "name": "of Verisium",
+              "tier": "S1",
+              "magnitudes": [
+                {
+                  "min": "15",
+                  "max": "25"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "12% increased [Rarity] of Items found in Map",
+          "domain": "explicit",
+          "hash": "stat.explicit.stat_2306002879",
+          "mods": [
+            {
+              "name": "Collector's",
+              "tier": "P1",
+              "magnitudes": [
+                {
+                  "min": "8",
+                  "max": "12"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "extended": {
+        "hashes": {
+          "explicit": [
+            ["explicit.stat_3520418269", [0]],
+            ["explicit.stat_2306002879", [1]]
+          ],
+          "implicit": [["implicit.stat_1714888636", [0]]]
+        }
+      }
+    }
+  },
+  {
+    "id": "listing2",
+    "listing": {
+      "price": {
+        "type": "~b/o",
+        "amount": 27,
+        "currency": "chaos"
+      },
+      "account": {
+        "name": "seller2"
+      }
+    },
+    "item": {
+      "typeLine": "Expedition Tablet",
+      "baseType": "Expedition Tablet",
+      "rarity": "Rare",
+      "identified": true,
+      "implicitMods": [
+        {
+          "description": "Adds a [ContainsExpedition|Kalguuran Expedition] to a Map \n10 uses remaining",
+          "domain": "implicit",
+          "hash": "stat.implicit.stat_1714888636",
+          "mods": [
+            {
+              "magnitudes": [
+                {
+                  "min": "10",
+                  "max": "10"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "explicitMods": [
+        {
+          "description": "12% increased [Rarity] of Items found in Map",
+          "domain": "explicit",
+          "hash": "stat.explicit.stat_2306002879",
+          "mods": [
+            {
+              "name": "Collector's",
+              "tier": "P1",
+              "magnitudes": [
+                {
+                  "min": "8",
+                  "max": "12"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "5% increased [ContainsExpedition|Expedition] Explosive Area of Effect in Map",
+          "domain": "explicit",
+          "hash": "stat.explicit.stat_3039133122",
+          "mods": [
+            {
+              "name": "of the Demolition",
+              "tier": "S1",
+              "magnitudes": [
+                {
+                  "min": "5",
+                  "max": "10"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "[ContainsExpedition|Expeditions] have +40% [Surpassing] chance to contain an additional [ContainsExpedition2|Verisium Remnant]",
+          "domain": "explicit",
+          "hash": "stat.explicit.stat_3653794255",
+          "mods": [
+            {
+              "name": "of Remnants",
+              "tier": "S1",
+              "magnitudes": [
+                {
+                  "min": "30",
+                  "max": "40"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "description": "27% increased Gold found in Map",
+          "domain": "explicit",
+          "hash": "stat.explicit.stat_1276056105",
+          "mods": [
+            {
+              "name": "Bountiful",
+              "tier": "P1",
+              "magnitudes": [
+                {
+                  "min": "25",
+                  "max": "35"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "extended": {
+        "hashes": {
+          "explicit": [
+            ["explicit.stat_2306002879", [3]],
+            ["explicit.stat_3039133122", [0]],
+            ["explicit.stat_3653794255", [1]],
+            ["explicit.stat_1276056105", [2]]
+          ],
+          "implicit": [["implicit.stat_1714888636", [0]]]
+        }
+      }
+    }
+  }
+]

@@ -86,6 +86,13 @@
             />
           </div>
           <div
+            v-if="hotkeyConflicts.length"
+            class="border-t border-gray-600 bg-red-900 px-2 py-1"
+          >
+            <i class="fas fa-exclamation-triangle"></i>
+            {{ t("settings.hotkey_conflict", [hotkeyConflicts.join(", ")]) }}
+          </div>
+          <div
             class="flex justify-end gap-x-2 border-t border-gray-600 bg-gray-900 p-2"
           >
             <button @click="save" class="rounded bg-gray-800 px-3">
@@ -117,6 +124,7 @@ import {
   updateConfig,
   saveConfig,
   pushHostConfig,
+  conflictingHotkeys,
   Config,
 } from "@/web/Config";
 import { APP_PATRONS } from "@/assets/data";
@@ -142,6 +150,8 @@ import SettingsStopwatch from "../stopwatch/settings-stopwatch.vue";
 import SettingsItemSearch from "../item-search/settings-item-search.vue";
 import SettingsLeveling from "../leveling/settings-leveling.vue";
 import SettingsLibrary from "../library/settings-library.vue";
+import SettingsCurrencyArbitrage from "../currency-arbitrage/settings-currency-arbitrage.vue";
+import SettingsCounter from "../counter/settings-counter.vue";
 import { disableWidget, enableWidget, findWidget } from "./utils";
 
 function shuffle<T>(array: T[]): T[] {
@@ -294,8 +304,13 @@ export default defineComponent({
       ),
     );
 
+    const hotkeyConflicts = computed(() =>
+      configClone.value ? conflictingHotkeys(configClone.value) : [],
+    );
+
     return {
       t,
+      hotkeyConflicts,
       save() {
         updateConfig(configClone.value!);
         saveConfig();
@@ -349,6 +364,10 @@ function menuByType(type?: string) {
       return [[SettingsItemSearch]];
     case "library":
       return [[SettingsLibrary]];
+    case "currency-arbitrage":
+      return [[SettingsCurrencyArbitrage]];
+    case "counter":
+      return [[SettingsCounter]];
     default:
       return [
         [SettingsHotkeys, SettingsChat],

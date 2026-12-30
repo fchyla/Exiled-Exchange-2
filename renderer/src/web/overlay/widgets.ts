@@ -1,3 +1,11 @@
+import type { CurrencyId, RateBook } from "@/web/currency-arbitrage/currencies";
+import type {
+  ScanRange,
+  ScanResult,
+  ScanSummary,
+  TabletType,
+} from "@/web/modifier-scan/types";
+
 export interface Widget {
   wmId: number;
   wmType: string;
@@ -62,6 +70,9 @@ export interface PriceCheckWidget extends Widget {
     [key: string]: Array<string | null>;
   };
   showItemCheck: boolean;
+  bulkApi: boolean;
+  // TODO: remove in 2 leagues (after 1.0)
+  bulkApiHintShow: number;
 }
 
 export interface StopwatchWidget extends Widget {
@@ -86,4 +97,24 @@ export interface NotepadWidget extends Widget {
   anchor: Anchor;
   notepadBody: string;
   notepadSize: 0 | 1 | 2;
+}
+
+export interface CurrencyArbitrageWidget extends Widget {
+  anchor: Anchor;
+  hotkey: string | null;
+  staleMinutes: number;
+  rates: RateBook;
+  pathFrom: CurrencyId;
+  pathTo: CurrencyId;
+  pathAmount: number;
+  quickAmounts: Record<CurrencyId, number>;
+}
+
+export interface ModifierScanWidget extends Widget {
+  anchor: Anchor;
+  type: TabletType;
+  ranges: Partial<Record<TabletType, ScanRange>>;
+  latest: Partial<Record<TabletType, ScanResult>>;
+  scans: ScanSummary[];
+  stashWidgetId: number | null;
 }

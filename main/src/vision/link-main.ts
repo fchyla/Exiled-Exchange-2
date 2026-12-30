@@ -41,4 +41,10 @@ export class OcrWorker {
     );
     return result;
   }
+
+  async readCurrencyExchange(image: ImageData) {
+    return await this.api.readCurrencyExchange(
+      Comlink.transfer(image, [image.data.buffer]),
+    );
+  }
 }

@@ -8,6 +8,8 @@ import type { ItemCheckWidget } from "./item-check/widget";
 import type { ItemSearchWidget } from "./item-search/widget";
 import { registry as widgetRegistry } from "./overlay/widget-registry.js";
 import { LibraryWidget } from "./library/widget";
+import { ensureArbitrageWidget } from "./currency-arbitrage/store";
+import { ensureModifierScanWidget } from "./modifier-scan/store";
 
 const _config = shallowRef<Config | null>(null);
 let _lastSavedConfig: Config | null = null;
@@ -713,24 +715,49 @@ function upgradeConfig(_config: Config): Config {
   }
 
   if (config.configVersion < 38) {
+    // NOTE: v0.16.8? || poe1.0.0 (pre-release)
     const itemCheck = config.widgets.find(
-      (w) => w.wmType === "item-check",
-    ) as ItemCheckWidget;
-    itemCheck.jewels = { profile: 1, showNewStats: false, selectedStats: [] };
+      (w) => w.wmType === "price-check",
+    ) as widget.PriceCheckWidget;
+    itemCheck.bulkApi = false;
+    itemCheck.bulkApiHintShow = 10;
 
     config.configVersion = 38;
   }
+
+  // ponytail: fork-only fields and widgets, ensured on every load instead of a
+  // configVersion bump so upstream migrations keep merging cleanly
+  const itemCheck = config.widgets.find(
+    (w) => w.wmType === "item-check",
+  ) as ItemCheckWidget;
+  itemCheck.jewels ??= { profile: 1, showNewStats: false, selectedStats: [] };
+  // Fork builds up to 1.0.104 used configVersion 38 for `jewels`, so those
+  // configs skip upstream's own 38 migration above
+  priceCheck.bulkApi ??= false;
+  priceCheck.bulkApiHintShow ??= 10;
+  ensureArbitrageWidget(config.widgets as widget.Widget[]);
+  ensureModifierScanWidget(config.widgets as widget.Widget[]);
 
   /* eslint-enable */
 
   return config as unknown as Config;
 }
 
-function getConfigForHost(): HostConfig {
+// Shortcuts the host would drop because several actions share them
+export function conflictingHotkeys(config: Config): string[] {
+  const seen = new Set<string>();
+  const dupes = new Set<string>();
+  for (const { shortcut } of getConfigForHost(config).shortcuts) {
+    if (seen.has(shortcut)) dupes.add(shortcut);
+    seen.add(shortcut);
+  }
+  return [...dupes];
+}
+
+function getConfigForHost(config: Config = AppConfig()): HostConfig {
   const actions: ShortcutAction[] = [];
 
-  const config = AppConfig();
-  const priceCheck = AppConfig("price-check") as widget.PriceCheckWidget;
+  const priceCheck = config.widgets.find((w) => w.wmType === "price-check") as widget.PriceCheckWidget;
   if (priceCheck.hotkey) {
     actions.push({
       shortcut: `${priceCheck.hotkeyHold} + ${priceCheck.hotkey}`,
@@ -748,7 +775,7 @@ function getConfigForHost(): HostConfig {
     shortcut: config.overlayKey,
     action: { type: "toggle-overlay" },
   });
-  const itemCheck = AppConfig("item-check") as ItemCheckWidget;
+  const itemCheck = config.widgets.find((w) => w.wmType === "item-check") as ItemCheckWidget;
   if (itemCheck.wikiKey) {
     actions.push({
       shortcut: itemCheck.wikiKey,
@@ -791,7 +818,7 @@ function getConfigForHost(): HostConfig {
       action: { type: "copy-item", target: "item-check", focusOverlay: true },
     });
   }
-  const library = AppConfig("library") as LibraryWidget;
+  const library = config.widgets.find((w) => w.wmType === "library") as LibraryWidget;
   if (library.logItemKey) {
     actions.push({
       shortcut: library.logItemKey,
@@ -800,7 +827,7 @@ function getConfigForHost(): HostConfig {
     });
   }
 
-  const delveGrid = AppConfig("delve-grid") as widget.DelveGridWidget;
+  const delveGrid = config.widgets.find((w) => w.wmType === "delve-grid") as widget.DelveGridWidget;
   if (delveGrid.toggleKey) {
     actions.push({
       shortcut: delveGrid.toggleKey,
@@ -862,6 +889,15 @@ function getConfigForHost(): HostConfig {
           shortcut: itemSearch.ocrGemsKey,
           keepModKeys: true,
           action: { type: "ocr-text", target: "heist-gems" },
+        });
+      }
+    } else if (widget.wmType === "currency-arbitrage") {
+      const arbitrage = widget as widget.CurrencyArbitrageWidget;
+      if (arbitrage.hotkey) {
+        actions.push({
+          shortcut: arbitrage.hotkey,
+          keepModKeys: true,
+          action: { type: "ocr-text", target: "currency-exchange" },
         });
       }
     }

@@ -12,6 +12,9 @@ import WidgetSettings from "../settings/SettingsWindow.vue";
 import WidgetXpTracker from "../leveling/WidgetXpTracker.vue";
 import WidgetNotepad from "../notepad/WidgetNotepad.vue";
 import WidgetLibrary from "../library/WidgetLibrary.vue";
+import WidgetCurrencyArbitrage from "../currency-arbitrage/WidgetCurrencyArbitrage.vue";
+import WidgetCounter from "../counter/WidgetCounter.vue";
+import WidgetModifierScan from "../modifier-scan/WidgetModifierScan.vue";
 
 type WidgetComponent = Component & { widget: WidgetSpec };
 
@@ -37,3 +40,6 @@ registry.widgets.push(WidgetImageStrip as unknown as WidgetComponent);
 registry.widgets.push(WidgetDelveGrid as unknown as WidgetComponent);
 registry.widgets.push(WidgetNotepad as unknown as WidgetComponent);
 registry.widgets.push(WidgetLibrary as unknown as WidgetComponent);
+registry.widgets.push(WidgetCurrencyArbitrage as unknown as WidgetComponent);
+registry.widgets.push(WidgetCounter as unknown as WidgetComponent);
+registry.widgets.push(WidgetModifierScan as unknown as WidgetComponent);

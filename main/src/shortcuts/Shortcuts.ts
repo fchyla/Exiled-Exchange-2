@@ -9,6 +9,7 @@ import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
 import { OcrWorker } from "../vision/link-main";
+import { captureGameWindow } from "../vision/capture";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
@@ -257,6 +258,41 @@ export class Shortcuts {
                 });
               })
               .catch(() => {});
+          } else if (
+            entry.action.type === "ocr-text" &&
+            entry.action.target === "currency-exchange"
+          ) {
+            const { action } = entry;
+            const pressTime = Date.now();
+            captureGameWindow(this.poeWindow, this.poeWindow.windowTitle)
+              .then(
+                async (image) =>
+                  await this.ocrWorker.readCurrencyExchange(image),
+              )
+              .then((paragraphs) => ({
+                paragraphs,
+                ocrTime: Date.now() - pressTime,
+              }))
+              .catch((err) => {
+                this.logger.write(
+                  `error [Shortcuts] currency exchange read failed: ${err}`,
+                );
+                return {
+                  paragraphs: ["!ocr-unavailable"],
+                  ocrTime: Date.now() - pressTime,
+                };
+              })
+              .then(({ paragraphs, ocrTime }) => {
+                this.server.sendEventTo("last-active", {
+                  name: "MAIN->CLIENT::ocr-text",
+                  payload: {
+                    target: action.target,
+                    pressTime,
+                    ocrTime,
+                    paragraphs,
+                  },
+                });
+              });
           }
         },
       );
