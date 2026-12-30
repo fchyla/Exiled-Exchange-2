@@ -1,4 +1,10 @@
 import type { CurrencyId, RateBook } from "@/web/currency-arbitrage/currencies";
+import type {
+  ScanRange,
+  ScanResult,
+  ScanSummary,
+  TabletType,
+} from "@/web/modifier-scan/types";
 
 export interface Widget {
   wmId: number;
@@ -102,4 +108,13 @@ export interface CurrencyArbitrageWidget extends Widget {
   pathTo: CurrencyId;
   pathAmount: number;
   quickAmounts: Record<CurrencyId, number>;
+}
+
+export interface ModifierScanWidget extends Widget {
+  anchor: Anchor;
+  type: TabletType;
+  ranges: Partial<Record<TabletType, ScanRange>>;
+  latest: Partial<Record<TabletType, ScanResult>>;
+  scans: ScanSummary[];
+  stashWidgetId: number | null;
 }

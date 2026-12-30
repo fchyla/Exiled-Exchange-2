@@ -302,6 +302,9 @@
     "hotkey": "Read currency exchange",
     "stale_minutes": "Rates are stale after (minutes)"
   },
+  "modifier_scan": {
+    "name": "Modifier scan"
+  },
   "stash_search": {
     "enable_keys": "Keys",
     "name": "Stash search",
